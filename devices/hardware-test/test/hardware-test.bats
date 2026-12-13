@@ -30,7 +30,7 @@ snapshot() { (cd "$MASJID_ROOT" && find . | LC_ALL=C sort); }
   pass="$(sed -n 's/^wpa_passphrase=//p' "$MASJID_ROOT/etc/hostapd/hostapd.conf")"
   [ "${#pass}" -eq 12 ]
   ! grep -q '@PASSPHRASE@' "$MASJID_ROOT/etc/hostapd/hostapd.conf" || false
-  [ "$(stat -f %Lp "$MASJID_ROOT/etc/hostapd/hostapd.conf" 2>/dev/null || stat -c %a "$MASJID_ROOT/etc/hostapd/hostapd.conf")" = 600 ]
+  [ "$(stat -c %a "$MASJID_ROOT/etc/hostapd/hostapd.conf" 2>/dev/null || stat -f %Lp "$MASJID_ROOT/etc/hostapd/hostapd.conf")" = 600 ]
   grep -q 'DAEMON_CONF=' "$MASJID_ROOT/etc/default/hostapd"
 
   run "$HT/ap/setup-test-ap.sh"

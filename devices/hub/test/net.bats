@@ -97,7 +97,8 @@ hex() { printf '%s' "$1" | od -An -tx1 | tr -d ' \n'; }
   grep -qx 'country_code=ID' "$HOSTAPD"
   grep -qx 'interface=wlan0' "$HOSTAPD"
   ! grep -q '^ieee80211ac\|^vht\|^hw_mode=a' "$HOSTAPD" || false
-  [ "$(stat -f %Lp "$HOSTAPD" 2>/dev/null || stat -c %a "$HOSTAPD")" = 600 ]
+  # GNU stat first: on Linux `stat -f` is filesystem status and "succeeds" with other output.
+  [ "$(stat -c %a "$HOSTAPD" 2>/dev/null || stat -f %Lp "$HOSTAPD")" = 600 ]
   run "$NET/masjid-net" setup small --channel 11
   [ "$status" -eq 0 ]
   grep -qx 'channel=11' "$HOSTAPD"
@@ -125,7 +126,11 @@ hex() { printf '%s' "$1" | od -An -tx1 | tr -d ' \n'; }
   # the uplink side: replies only, and no ssh unless asked for
   grep -q 'ct state established,related accept' "$f"
   ! grep -q 'dport 22' "$f" || false
-  if command -v nft >/dev/null; then nft -c -f "$f"; else echo "nft not installed: skipped nft -c" >&3; fi
+  # `nft -c` needs CAP_NET_ADMIN even to only check: run it as root, through passwordless sudo (CI), or skip.
+  if ! command -v nft >/dev/null; then echo "nft not installed: skipped nft -c" >&3
+  elif [ "$(id -u)" -eq 0 ]; then nft -c -f "$f"
+  elif sudo -n true 2>/dev/null; then sudo -n nft -c -f "$f"
+  else echo "not root and no passwordless sudo: skipped nft -c" >&3; fi
 }
 
 @test "ssh on the uplink only with --allow-ssh-uplink" {
