@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # pnpm comes from Corepack in the next step, so setup-node can't cache it yet.
+          package-manager-cache: false
       - name: Enable Corepack
         run: corepack enable
       - name: Install dependencies
@@ -42,6 +44,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          # pnpm comes from Corepack in the next step, so setup-node can't cache it yet.
+          package-manager-cache: false
       - name: Enable Corepack
         run: corepack enable
       - name: Install dependencies
