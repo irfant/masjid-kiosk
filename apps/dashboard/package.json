@@ -1,0 +1,40 @@
+{
+  "name": "@masjid/dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@masjid/cloud": "workspace:*",
+    "@masjid/core": "workspace:*",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
+    "mediabunny": "1.66.0",
+    "next": "15.5.29",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "server-only": "0.0.1",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/noto-naskh-arabic": "5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.1.18",
+    "@types/node": "^22.10.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "tailwindcss": "4.1.18",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.8"
+  }
+}

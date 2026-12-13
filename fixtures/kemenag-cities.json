@@ -1,0 +1,84 @@
+{
+  "cities": [
+    {
+      "city": "KOTA BANDA ACEH",
+      "myquranCityId": "0119",
+      "timezone": "Asia/Jakarta",
+      "coordinates": {
+        "lat": 5.55,
+        "lng": 95.3175,
+        "source": "https://en.wikipedia.org/wiki/Banda_Aceh"
+      },
+      "date": "2026-11-22",
+      "source": "https://api.myquran.com/v2/sholat/jadwal/0119/2026/11/22",
+      "times": {
+        "subuh": "05:10",
+        "terbit": "06:26",
+        "dzuhur": "12:28",
+        "ashar": "15:50",
+        "maghrib": "18:23",
+        "isya": "19:36"
+      }
+    },
+    {
+      "city": "KOTA SURABAYA",
+      "myquranCityId": "1638",
+      "timezone": "Asia/Jakarta",
+      "coordinates": {
+        "lat": -7.24583333,
+        "lng": 112.73777778,
+        "source": "https://en.wikipedia.org/wiki/Surabaya"
+      },
+      "date": "2026-11-22",
+      "source": "https://api.myquran.com/v2/sholat/jadwal/1638/2026/11/22",
+      "times": {
+        "subuh": "03:40",
+        "terbit": "04:58",
+        "dzuhur": "11:19",
+        "ashar": "14:41",
+        "maghrib": "17:33",
+        "isya": "18:47"
+      }
+    },
+    {
+      "city": "KOTA MAKASSAR",
+      "myquranCityId": "2622",
+      "timezone": "Asia/Makassar",
+      "coordinates": {
+        "lat": -5.1331,
+        "lng": 119.4136,
+        "source": "https://en.wikipedia.org/wiki/Makassar"
+      },
+      "date": "2026-11-22",
+      "source": "https://api.myquran.com/v2/sholat/jadwal/2622/2026/11/22",
+      "times": {
+        "subuh": "04:17",
+        "terbit": "05:34",
+        "dzuhur": "11:52",
+        "ashar": "15:15",
+        "maghrib": "18:03",
+        "isya": "19:16"
+      }
+    },
+    {
+      "city": "KOTA JAYAPURA",
+      "myquranCityId": "3329",
+      "timezone": "Asia/Jayapura",
+      "coordinates": {
+        "lat": -2.533,
+        "lng": 140.717,
+        "source": "https://en.wikipedia.org/wiki/Jayapura"
+      },
+      "date": "2026-11-22",
+      "source": "https://api.myquran.com/v2/sholat/jadwal/3329/2026/11/22",
+      "times": {
+        "subuh": "03:56",
+        "terbit": "05:13",
+        "dzuhur": "11:27",
+        "ashar": "14:50",
+        "maghrib": "17:34",
+        "isya": "18:47"
+      }
+    }
+  ]
+}

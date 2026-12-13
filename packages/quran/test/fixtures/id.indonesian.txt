@@ -1,0 +1,7 @@
+1|1|fixture indonesian one
+1|2|fixture indonesian two
+1|3|fixture indonesian three
+2|1|fixture indonesian four
+2|2|fixture indonesian five
+
+# fixture notice

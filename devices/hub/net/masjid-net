@@ -1,0 +1,364 @@
+#!/usr/bin/env bash
+# The mosque hotspot on the hub: Wi-Fi hotspot (or a wired external AP), captive DNS and a firewall
+# that lets phones reach the hub's web page and nothing else.
+#
+#   sudo masjid-net setup small|large [--channel 1|6|11] [--allow-ssh-uplink|--no-ssh-uplink] [--force] [--dry-run]
+#   sudo masjid-net apply [--dry-run]     re-render hostapd.conf from /var/lib/masjid/network.json
+#   sudo masjid-net status                mode, interfaces, SSID, whether hostapd and dnsmasq run
+#
+#   --allow-ssh-uplink is remembered across re-runs; --no-ssh-uplink turns it off again.
+#   small  the hotspot is wlan0 (hostapd); the uplink is wlan1 (USB adapter) if present, else eth0
+#   large  the hotspot side is eth0 (an external AP with client isolation); no hostapd; uplink wlan0
+#
+# `apply` is run as root by masjid-net.path whenever the hub agent rewrites network.json. It
+# validates the file itself and, if it is not valid, leaves the previous config in place (exit 0).
+# The password is written only to hostapd.conf (mode 0600); no command prints it.
+#
+# Test hooks: MASJID_ROOT=<dir> prefixes every target path and skips system commands (file
+# operations still run inside <dir>); MASJID_SYSTEMCTL=<program> is run in place of systemctl even
+# when staged; MASJID_AP_IPS / MASJID_UPLINK_IPS override the IPv4 addresses seen on the hotspot / uplink
+# interface; MASJID_NET_TEMPLATES overrides the template directory.
+set -euo pipefail
+# Bracket ranges such as [ -~] and [0-9a-f] follow the locale's collation order, not ASCII: under the
+# Pi OS default en_GB.UTF-8 they refuse every normal password. Pin the C locale for the whole script.
+export LC_ALL=C
+umask 022
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT=masjid-net
+ROOT="${MASJID_ROOT:-}"
+if [ -n "${MASJID_NET_TEMPLATES:-}" ]; then
+  TPL="$MASJID_NET_TEMPLATES"
+elif [ -f "$HERE/hostapd.conf.in" ]; then
+  TPL="$HERE"
+else
+  TPL="$ROOT/opt/masjid/net"
+fi
+DRY=0
+FORCE=0
+CHANNEL=6
+ALLOW_SSH=0
+SSH_FLAG=
+DEFAULT_SSID=Masjid
+SSID_HEX=""
+PASSWORD=""
+CONF=/etc/masjid/net.conf
+NETWORK_JSON=/var/lib/masjid/network.json
+HOSTAPD_CONF=/etc/hostapd/hostapd.conf
+
+die() { echo "$SCRIPT: $*" >&2; exit 1; }
+log() { echo "$SCRIPT: $*" >&2; }
+
+# --- output helpers (same conventions as devices/hub/install.sh) -------------------------------
+act() { if [ "$DRY" = 1 ]; then echo "[dry-run] would $*"; else echo "==> $*"; fi; }
+sys() {
+  if [ "$DRY" = 1 ]; then
+    echo "[dry-run] would run: $*"
+  elif [ -n "$ROOT" ]; then
+    # Staged: only systemctl can be replaced by a recording shim; everything else is skipped.
+    if [ "$1" = systemctl ] && [ -n "${MASJID_SYSTEMCTL:-}" ]; then
+      echo "[staging] $*"
+      "$MASJID_SYSTEMCTL" "${@:2}"
+    else
+      echo "[staging] skipped: $*"
+    fi
+  else
+    echo "==> $*"
+    "$@"
+  fi
+}
+real_system() { [ -z "$ROOT" ] && [ "$DRY" = 0 ]; }
+need_root() {
+  if real_system && [ "$(id -u)" != 0 ]; then die "must run as root (sudo masjid-net ...); use --dry-run to preview"; fi
+}
+
+# put_text DST MODE TEXT: write TEXT (plus a newline) only when it differs. Sets CHANGED=1 if it did.
+# The file is created 0600 first, so a password never sits in a world-readable file, then chmod'ed.
+CHANGED=0
+put_text() {
+  local dst="$ROOT$1" mode="$2" text="$3"
+  CHANGED=0
+  if [ -f "$dst" ] && [ "$(cat "$dst")" = "$text" ]; then
+    echo "unchanged: $1"
+    return 0
+  fi
+  CHANGED=1
+  act "install $1"
+  if [ "$DRY" = 1 ]; then return 0; fi
+  mkdir -p "$(dirname "$dst")"
+  (umask 077; printf '%s\n' "$text" > "$dst.new")
+  chmod "$mode" "$dst.new"
+  mv -f "$dst.new" "$dst"
+}
+
+# --- templates ---------------------------------------------------------------------------------
+# render TEMPLATE: substitute @AP_IF@ @CHANNEL@ @SSID_HEX@ and expand the whole-line markers
+# @SECURITY@ and @SSH_RULE@. The password is only ever printed from its own line, never through a
+# pattern replacement (an "&" in it would be expanded by newer bash versions).
+render() {
+  local line
+  while IFS= read -r line || [ -n "$line" ]; do
+    case "$line" in
+      @SECURITY@)
+        if [ -n "$PASSWORD" ]; then
+          printf 'wpa=2\nwpa_key_mgmt=WPA-PSK\nrsn_pairwise=CCMP\nwpa_passphrase=%s\n' "$PASSWORD"
+        fi
+        ;;
+      @SSH_RULE@)
+        if [ "$ALLOW_SSH" = 1 ]; then printf '    iifname != "%s" tcp dport 22 accept\n' "$AP_IF"; fi
+        ;;
+      *)
+        line="${line//@AP_IF@/$AP_IF}"
+        line="${line//@CHANNEL@/$CHANNEL}"
+        line="${line//@SSID_HEX@/$SSID_HEX}"
+        printf '%s\n' "$line"
+        ;;
+    esac
+  done < "$TPL/$1"
+}
+render_text() { local out; out="$(render "$1")"; printf '%s' "$out"; }
+
+to_hex() { printf '%s' "$1" | od -An -tx1 | tr -d ' \n'; }
+from_hex() {
+  local h="$1" i out=""
+  for ((i = 0; i < ${#h}; i += 2)); do out+="$(printf '%b' "\\x${h:i:2}")"; done
+  printf '%s' "$out"
+}
+
+# --- net.conf ----------------------------------------------------------------------------------
+conf_get() { sed -n "s/^$1=//p" "$ROOT$CONF" | head -n1; }
+load_conf() {
+  [ -f "$ROOT$CONF" ] || die "not set up yet: run 'sudo masjid-net setup small' or 'setup large' first"
+  MODE="$(conf_get MODE)"; AP_IF="$(conf_get AP_IF)"; UPLINK_IF="$(conf_get UPLINK_IF)"
+  CHANNEL="$(conf_get CHANNEL)"; ALLOW_SSH="$(conf_get ALLOW_SSH_UPLINK)"; ALLOW_SSH="${ALLOW_SSH:-0}"
+  case "$MODE" in small | large) ;; *) die "$CONF: bad MODE" ;; esac
+  [[ "$AP_IF" =~ ^[a-z][a-z0-9]{0,14}$ ]] || die "$CONF: bad AP_IF"
+  [[ "$UPLINK_IF" =~ ^[a-z][a-z0-9]{0,14}$ ]] || die "$CONF: bad UPLINK_IF"
+  case "$CHANNEL" in 1 | 6 | 11) ;; *) die "$CONF: bad CHANNEL" ;; esac
+  case "$ALLOW_SSH" in 0 | 1) ;; *) die "$CONF: bad ALLOW_SSH_UPLINK" ;; esac
+}
+
+# --- network.json ------------------------------------------------------------------------------
+# The file is written by the hub agent (user masjid), so it is validated here again, from scratch,
+# by root. Node opens it without following symlinks and caps its size. On success it prints
+# OK, the SSID as hex and the password (empty when open); otherwise ERR and a reason that never
+# quotes the file.
+# shellcheck disable=SC2016 # the JavaScript is one single-quoted string on purpose
+VALIDATE_JS='
+const fs = require("fs");
+const fail = (why) => { process.stdout.write("ERR " + why + "\n"); process.exit(0); };
+let text;
+try {
+  // O_NONBLOCK: opening a FIFO must not hang this root service; it is refused as not a regular file.
+  const fd = fs.openSync(process.argv[1], fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+  if (!fs.fstatSync(fd).isFile()) fail("not a regular file");
+  const buf = Buffer.alloc(4097);
+  let n = 0, r;
+  while (n < buf.length && (r = fs.readSync(fd, buf, n, buf.length - n, null)) > 0) n += r;
+  if (n > 4096) fail("file too large");
+  text = new TextDecoder("utf-8", { fatal: true }).decode(buf.subarray(0, n));
+} catch (e) { fail("missing or unreadable"); }
+let o;
+try { o = JSON.parse(text); } catch (e) { fail("not valid JSON"); }
+if (o === null || typeof o !== "object" || Array.isArray(o)) fail("not an object");
+const s = o.ssid;
+if (typeof s !== "string") fail("ssid is not a string");
+if (!s.isWellFormed()) fail("ssid is not valid UTF-8");
+const n = Buffer.byteLength(s, "utf8");
+if (n < 1 || n > 32) fail("ssid must be 1-32 bytes");
+if (/[\u0000-\u001f\u007f-\u009f]/.test(s)) fail("ssid contains control characters");
+let p = o.password;
+if (p !== null && typeof p !== "string") fail("password is not a string or null");
+if (p === null) p = "";
+// 8-63 printable ASCII, no leading or trailing space. Quotes and backslashes are fine: hostapd reads
+// wpa_passphrase to the end of the line.
+if (p !== "" && !/^[\x21-\x7e][\x20-\x7e]{6,61}[\x21-\x7e]$/.test(p)) fail("password must be 8-63 printable ASCII characters without a leading or trailing space");
+process.stdout.write("OK\n" + Buffer.from(s, "utf8").toString("hex") + "\n" + p + "\n");
+'
+
+# read_settings: sets SSID_HEX and PASSWORD from network.json. Returns 1 (after logging why) when
+# the file is absent or invalid.
+read_settings() {
+  local out="" st="" hx="" pw=""
+  if ! command -v node >/dev/null; then log "node not found; cannot read $NETWORK_JSON"; return 1; fi
+  out="$(node -e "$VALIDATE_JS" "$ROOT$NETWORK_JSON" 2>/dev/null)" || { log "could not check $NETWORK_JSON"; return 1; }
+  { IFS= read -r st || true; IFS= read -r hx || true; IFS= read -r pw || true; } <<< "$out"
+  if [ "$st" != OK ]; then log "ignoring $NETWORK_JSON: ${st#ERR }"; return 1; fi
+  # Belt and braces: the shell trusts nothing it is about to write into a config file.
+  [[ "$hx" =~ ^([0-9a-f]{2}){1,32}$ ]] || { log "ignoring $NETWORK_JSON: bad ssid"; return 1; }
+  if [ -n "$pw" ]; then
+    [[ "$pw" =~ ^[!-~][\ -~]{6,61}[!-~]$ ]] || { log "ignoring $NETWORK_JSON: bad password"; return 1; }
+  fi
+  SSID_HEX="$hx"; PASSWORD="$pw"
+}
+
+# --- hostapd -----------------------------------------------------------------------------------
+# write_hostapd: render hostapd.conf from SSID_HEX/PASSWORD; restart hostapd only if it changed.
+write_hostapd() {
+  put_text "$HOSTAPD_CONF" 0600 "$(render_text hostapd.conf.in)"
+  if [ "$CHANGED" = 1 ] && [ "${1:-}" = restart ]; then sys systemctl restart hostapd.service; fi
+}
+
+do_apply() {
+  load_conf
+  if [ "$MODE" != small ]; then echo "$SCRIPT: large mode has no hostapd; nothing to apply"; return 0; fi
+  if ! read_settings; then
+    if [ -f "$ROOT$HOSTAPD_CONF" ]; then log "keeping the previous hostapd config"; return 0; fi
+    log "no usable settings and no previous config: using the default open network '$DEFAULT_SSID'"
+    SSID_HEX="$(to_hex "$DEFAULT_SSID")"; PASSWORD=""
+  fi
+  write_hostapd restart
+}
+
+# --- setup -------------------------------------------------------------------------------------
+do_setup() {
+  local mode="$1" previous_mode="" previous_ap=""
+  case "$mode" in
+    small) AP_IF=wlan0; if [ -d "$ROOT/sys/class/net/wlan1" ]; then UPLINK_IF=wlan1; else UPLINK_IF=eth0; fi ;;
+    large) AP_IF=eth0; UPLINK_IF=wlan0 ;;
+  esac
+  need_root
+  # Taking the hotspot interface over cuts off an SSH session that arrives through it.
+  if [ "$FORCE" = 0 ] && [ "$DRY" = 0 ] && [ -n "${SSH_CONNECTION:-}" ]; then
+    local server_ip ips ip4
+    server_ip="$(printf '%s' "$SSH_CONNECTION" | awk '{print $3}')"
+    ips="${MASJID_AP_IPS:-$(ip -o -4 addr show dev "$AP_IF" 2>/dev/null | awk '{sub(/\/.*/, "", $4); print $4}' || true)}"
+    for ip4 in $ips; do
+      [ "$ip4" = "$server_ip" ] && die "this SSH session ($SSH_CONNECTION) is connected through $AP_IF; setting up the hotspot would cut it off. Reconnect another way, or re-run with --force."
+    done
+  fi
+  if [ -f "$ROOT$CONF" ]; then
+    previous_mode="$(conf_get MODE)"
+    previous_ap="$(conf_get AP_IF)"
+    [[ "$previous_ap" =~ ^[a-z][a-z0-9]{0,14}$ ]] || previous_ap=""
+  fi
+  # SSH on the uplink is sticky: a re-run without a flag keeps what was chosen before.
+  if [ -n "$SSH_FLAG" ]; then ALLOW_SSH="$SSH_FLAG"
+  elif [ -f "$ROOT$CONF" ] && [ "$(conf_get ALLOW_SSH_UPLINK)" = 1 ]; then ALLOW_SSH=1
+  else ALLOW_SSH=0; fi
+  if [ "$ALLOW_SSH" = 0 ] && [ -n "${SSH_CONNECTION:-}" ]; then
+    log "warning: this session is over SSH and SSH on the uplink is off: once the firewall loads, new SSH connections on the uplink will be refused. Re-run with --allow-ssh-uplink to keep SSH."
+  fi
+  if [ "$mode" = large ]; then
+    local up_ips="${MASJID_UPLINK_IPS-}"
+    if [ -z "${MASJID_UPLINK_IPS+x}" ]; then up_ips="$(ip -o -4 addr show dev "$UPLINK_IF" 2>/dev/null | awk '{print $4}' || true)"; fi
+    [ -n "$up_ips" ] || log "warning: the uplink $UPLINK_IF has no IPv4 address yet: set up its Wi-Fi connection (the hub needs it for the cloud and for time)"
+  fi
+
+  put_text "$CONF" 0644 "$(printf 'MODE=%s\nAP_IF=%s\nUPLINK_IF=%s\nCHANNEL=%s\nALLOW_SSH_UPLINK=%s' "$mode" "$AP_IF" "$UPLINK_IF" "$CHANNEL" "$ALLOW_SSH")"
+
+  put_text /etc/dnsmasq.d/masjid.conf 0644 "$(render_text dnsmasq.conf.in)"
+  put_text /etc/nftables.conf 0644 "$(render_text nftables.conf.in)"
+  put_text /etc/avahi/avahi-daemon.conf 0644 "$(render_text avahi-daemon.conf.in)"
+  put_text /etc/sysctl.d/90-masjid-net.conf 0644 "$(render_text sysctl.conf.in)"
+  put_text /etc/NetworkManager/conf.d/90-masjid-ap.conf 0644 "$(render_text nm-unmanaged.conf.in)"
+  put_text /etc/systemd/system/masjid-net-ap.service 0644 "$(render_text masjid-net-ap.service.in)"
+  put_text /etc/systemd/system/dnsmasq.service.d/masjid-net.conf 0644 "$(cat "$TPL/ap-dropin.conf")"
+
+  put_text /etc/default/dnsmasq 0644 "$(printf '# Managed by masjid-net\n# Never let the dnsmasq package make 127.0.0.1 the hub'"'"'s own resolver (this one answers phones only).\nDNSMASQ_EXCEPT="lo"')"
+
+  local units="masjid-net-ap.service dnsmasq.service nftables.service avahi-daemon.service masjid-net.path"
+  if [ "$mode" = small ]; then
+    # The SSID and password come from network.json when it is valid; otherwise from the config
+    # already in place; otherwise an open network with the default name until the cloud sends one.
+    if ! read_settings; then
+      local prev_hex="" prev_pw=""
+      if [ -f "$ROOT$HOSTAPD_CONF" ]; then
+        prev_hex="$(sed -n 's/^ssid2=//p' "$ROOT$HOSTAPD_CONF" | head -n1)"
+        prev_pw="$(sed -n 's/^wpa_passphrase=//p' "$ROOT$HOSTAPD_CONF" | head -n1)"
+      fi
+      if [[ "$prev_hex" =~ ^([0-9a-f]{2}){1,32}$ ]]; then SSID_HEX="$prev_hex"; PASSWORD="$prev_pw"
+      else SSID_HEX="$(to_hex "$DEFAULT_SSID")"; PASSWORD=""; fi
+    fi
+    write_hostapd
+    put_text /etc/default/hostapd 0644 "$(printf '# Managed by masjid-net\nDAEMON_CONF="%s"' "$HOSTAPD_CONF")"
+    put_text /etc/systemd/system/hostapd.service.d/masjid-net.conf 0644 "$(cat "$TPL/ap-dropin.conf")"
+    units="hostapd.service $units"
+  elif [ "$previous_mode" = small ]; then
+    sys systemctl disable --now hostapd.service
+  fi
+
+  # The previous hotspot interface must not keep the hub address after a mode change.
+  if [ -n "$previous_ap" ] && [ "$previous_ap" != "$AP_IF" ]; then sys ip addr flush dev "$previous_ap"; fi
+  sys sysctl -q -p "$ROOT/etc/sysctl.d/90-masjid-net.conf" || true
+  sys systemctl daemon-reload
+  sys systemctl reload NetworkManager.service || true
+  if [ "$mode" = small ]; then sys systemctl unmask hostapd.service; fi
+  # shellcheck disable=SC2086 # the unit list is word-split on purpose
+  sys systemctl enable $units
+  sys systemctl restart masjid-net-ap.service
+  sys systemctl restart nftables.service
+  sys systemctl restart dnsmasq.service
+  if [ "$mode" = small ]; then sys systemctl restart hostapd.service; fi
+  sys systemctl restart avahi-daemon.service
+  sys systemctl start masjid-net.path
+
+  echo "Done. Hotspot side $AP_IF at 10.80.0.1 (mode $mode, uplink $UPLINK_IF). The hub publishes masjid.local on the hotspot side only. Check: masjid-net status"
+}
+
+# --- status ------------------------------------------------------------------------------------
+unit_state() {
+  local sc=systemctl state
+  if [ -n "$ROOT" ]; then sc="${MASJID_SYSTEMCTL:-}"; fi
+  if [ -z "$sc" ]; then echo unknown; return 0; fi
+  state="$("$sc" is-active "$1" 2>/dev/null || true)"
+  echo "${state:-unknown}"
+}
+
+do_status() {
+  load_conf
+  echo "mode: $MODE"
+  echo "hotspot interface: $AP_IF"
+  echo "uplink interface: $UPLINK_IF"
+  echo "address: 10.80.0.1/22 (masjid.local)"
+  if [ "$MODE" = small ]; then
+    local hx=""
+    echo "channel: $CHANNEL (2.4 GHz)"
+    if [ -r "$ROOT$HOSTAPD_CONF" ]; then
+      hx="$(sed -n 's/^ssid2=//p' "$ROOT$HOSTAPD_CONF" | head -n1)"
+      if [[ "$hx" =~ ^([0-9a-f]{2}){1,32}$ ]]; then echo "ssid: $(from_hex "$hx")"; else echo "ssid: (unreadable)"; fi
+      if grep -q '^wpa=2$' "$ROOT$HOSTAPD_CONF"; then echo "security: WPA2 (password set)"; else echo "security: open"; fi
+    else
+      echo "ssid: (hostapd config not readable: run with sudo)"
+    fi
+    echo "hostapd: $(unit_state hostapd.service)"
+  fi
+  echo "dnsmasq: $(unit_state dnsmasq.service)"
+}
+
+# --- main --------------------------------------------------------------------------------------
+CMD="${1:-}"
+[ -n "$CMD" ] || { sed -n '2,10p' "${BASH_SOURCE[0]}"; exit 1; }
+shift
+case "$CMD" in
+  -h | --help) sed -n '2,10p' "${BASH_SOURCE[0]}"; exit 0 ;;
+  setup | apply | status) ;;
+  *) die "unknown command: $CMD (setup, apply or status)" ;;
+esac
+SETUP_MODE=""
+if [ "$CMD" = setup ]; then
+  [ $# -ge 1 ] || die "setup needs a mode: small or large"
+  SETUP_MODE="$1"; shift
+  case "$SETUP_MODE" in small | large) ;; *) die "unknown mode: $SETUP_MODE (small or large)" ;; esac
+fi
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) DRY=1 ;;
+    --force) FORCE=1 ;;
+    --allow-ssh-uplink) SSH_FLAG=1 ;;
+    --no-ssh-uplink) SSH_FLAG=0 ;;
+    --channel)
+      [ $# -ge 2 ] || die "--channel needs a value: 1, 6 or 11"
+      CHANNEL="$2"; shift ;;
+    --channel=*) CHANNEL="${1#--channel=}" ;;
+    *) die "unknown argument: $1" ;;
+  esac
+  shift
+done
+case "$CHANNEL" in 1 | 6 | 11) ;; *) die "channel must be 1, 6 or 11 (the only non-overlapping 2.4 GHz channels)" ;; esac
+
+case "$CMD" in
+  setup) do_setup "$SETUP_MODE" ;;
+  apply) need_root; do_apply ;;
+  status) do_status ;;
+esac

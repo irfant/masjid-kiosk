@@ -1,0 +1,10 @@
+#!/bin/sh
+# Downloads the Qur'an recitation (one MP3 per ayah) so phones can play it from the mosque Wi-Fi.
+#   masjid-quran-audio fetch [--reciter Alafasy_64kbps] [--surahs 1,112-114] [--dir DIR]
+# Needs the internet while it runs; the full set is about 700 MB and a run can be repeated to resume.
+# As root it runs as the masjid user, so the files are the agent's own.
+JS=/opt/masjid/agent/quran-audio.js
+if [ "$(id -u)" = 0 ] && id masjid >/dev/null 2>&1 && command -v runuser >/dev/null 2>&1; then
+  exec runuser -u masjid -- node "$JS" "$@"
+fi
+exec node "$JS" "$@"

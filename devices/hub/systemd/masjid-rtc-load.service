@@ -1,0 +1,16 @@
+[Unit]
+Description=Set the system clock from the DS3231 RTC
+# Runs early, before anything that reads the time (the agent decides whether to trust it).
+DefaultDependencies=no
+After=local-fs.target
+Before=time-sync.target masjid-agent.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/masjid/bin/masjid-rtc-load
+TimeoutStartSec=60
+
+[Install]
+WantedBy=sysinit.target

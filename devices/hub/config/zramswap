@@ -1,0 +1,3 @@
+# Managed by masjid install.sh (zram-tools)
+ALGO=zstd
+PERCENT=50

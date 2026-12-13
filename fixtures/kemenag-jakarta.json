@@ -1,0 +1,22 @@
+{
+  "location": "KOTA JAKARTA (myquran cityId 1301; no separate Jakarta Pusat entry listed)",
+  "coordinates": { "lat": -6.1754, "lng": 106.8272 },
+  "timezone": "Asia/Jakarta",
+  "days": [
+    {
+      "date": "2026-11-22",
+      "source": "https://api.myquran.com/v2/sholat/jadwal/1301/2026/11/22",
+      "times": { "subuh": "04:05", "terbit": "05:23", "dzuhur": "11:42", "ashar": "15:05", "maghrib": "17:55", "isya": "19:08" }
+    },
+    {
+      "date": "2027-02-10",
+      "source": "https://api.myquran.com/v2/sholat/jadwal/1301/2027/02/10",
+      "times": { "subuh": "04:39", "terbit": "05:54", "dzuhur": "12:10", "ashar": "15:26", "maghrib": "18:20", "isya": "19:31" }
+    },
+    {
+      "date": "2027-06-21",
+      "source": "https://api.myquran.com/v2/sholat/jadwal/1301/2027/06/21",
+      "times": { "subuh": "04:40", "terbit": "05:58", "dzuhur": "11:58", "ashar": "15:19", "maghrib": "17:51", "isya": "19:05" }
+    }
+  ]
+}

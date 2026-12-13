@@ -1,0 +1,878 @@
+<meta charset="utf-8">
+<title>Mosque Screen Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..700&family=Inter:wght@400..700&family=Marcellus&family=Noto+Naskh+Arabic:wght@400..700&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+<style>
+/* Layout: review page = controls, then a TV (16:9) beside a phone, then the reasoning for the chosen direction. */
+:root {
+  --bg: #F3F4F6; --fg: #14181E; --muted: #5A6270; --line: #D9DDE3; --panel: #FFFFFF; --accent: #2B5A8A; --chip: #E7EAEF;
+  --ui: 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1115; --fg: #E8EBEF; --muted: #9AA3AF; --line: #272C34; --panel: #161A20; --accent: #8FB6DE; --chip: #20252D; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0E1115; --fg: #E8EBEF; --muted: #9AA3AF; --line: #272C34; --panel: #161A20; --accent: #8FB6DE; --chip: #20252D; color-scheme: dark }
+
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.intro { max-width: 68ch; color: var(--muted); margin: 8px 0 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 12px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--fg); padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--panel); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.seg button:focus-visible, .ctl:focus-visible, .ph button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.timectl { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.timectl input[type=range] { width: 200px; max-width: 50vw; accent-color: var(--accent); }
+.timectl output { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600; min-width: 4ch; }
+.ctl { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.device-label { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.tv-frame { background: #08090B; padding: 10px; border-radius: 16px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.45); }
+.tv-screen { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; }
+.ph-frame { background: #08090B; padding: 9px; border-radius: 46px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.45); max-width: 300px; }
+.ph-screen { position: relative; width: 100%; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 38px; }
+.scaled { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+
+.why { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+.why h2 { margin: 0; font-size: 26px; letter-spacing: -0.01em; }
+.why .idea { font-size: 18px; color: var(--muted); margin: 4px 0 18px; }
+.why h3 { font-size: 15px; margin: 18px 0 8px; }
+.why ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 70ch; }
+.why p { margin: 0; max-width: 70ch; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.sw { border-radius: 10px; overflow: hidden; border: 1px solid var(--line); font-size: 12px; }
+.sw i { display: block; height: 52px; }
+.sw span { display: block; padding: 6px 8px; color: var(--muted); }
+.sw b { display: block; color: var(--fg); font-weight: 600; }
+.typespec { display: grid; gap: 10px; }
+.typespec div { border-top: 1px solid var(--line); padding-top: 10px; }
+.typespec .sample { font-size: 28px; line-height: 1.2; }
+.typespec .role { font-size: 13px; color: var(--muted); }
+
+.compare { overflow-x: auto; }
+.compare table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
+.compare th, .compare td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.compare thead th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.compare tbody th { font-weight: 600; width: 22%; }
+.compare td.on { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.foot { font-size: 13px; color: var(--muted); max-width: 90ch; }
+.foot p { margin: 0 0 6px; }
+
+@media (max-width: 900px) {
+  .stage { grid-template-columns: 1fr; }
+  .ph-col { justify-self: center; width: min(300px, 100%); }
+  .why { grid-template-columns: 1fr; padding: 20px; }
+}
+
+/* ========= Shared mockup pieces ========= */
+.tv { width: 1920px; height: 1080px; position: relative; overflow: hidden; }
+.tv, .ph, .tv *, .ph * { box-sizing: border-box; }
+.num { font-variant-numeric: tabular-nums; }
+.ar { direction: rtl; text-align: right; }
+.ov { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 20px; z-index: 5; }
+.ov svg { width: 120px; height: 120px; margin: 0 auto; }
+.ov-t { font-size: 64px; font-weight: 700; }
+.ov-s { font-size: 34px; opacity: .8; }
+.ticker { overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+.tk-track { display: inline-flex; gap: 48px; animation: tk 60s linear infinite; padding-left: 48px; }
+.tk-track span { display: inline-flex; gap: 48px; align-items: center; }
+.tk-sep { opacity: .55; }
+@keyframes tk { to { transform: translateX(-50%); } }
+.slide { position: absolute; inset: 0; }
+.slide svg { width: 100%; height: 100%; display: block; }
+.slide-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 28px 22px; background: linear-gradient(transparent, rgba(0,0,0,.55)); color: #fff; }
+.slide-cap b { display: block; font-size: 28px; }
+.slide-cap span { font-size: 20px; opacity: .85; }
+[data-ri][hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .tk-track { animation: none; } }
+
+/* ========= Direction A: Langit (sky) ========= */
+.sky { --tile: rgba(6, 14, 44, .26); --ink: #16224A; }
+.sky[data-sky="subuh"]   { background: linear-gradient(180deg, #1A2152 0%, #4B4A8A 55%, #C98C93 100%); --ink: #2A2E6B; }
+.sky[data-sky="pagi"]    { background: linear-gradient(180deg, #2B5FA8 0%, #5F9BD3 60%, #A9D2EC 100%); --ink: #1F4F8F; --tile: rgba(8, 30, 72, .30); }
+.sky[data-sky="siang"]   { background: linear-gradient(180deg, #1C5AA2 0%, #3A86CB 55%, #8FC2E6 100%); --ink: #184C88; --tile: rgba(8, 30, 72, .30); }
+.sky[data-sky="ashar"]   { background: linear-gradient(180deg, #2C5785 0%, #75899B 55%, #D9A660 100%); --ink: #5E3F14; --tile: rgba(30, 24, 30, .28); }
+.sky[data-sky="maghrib"] { background: linear-gradient(180deg, #281A47 0%, #833A64 55%, #E08C52 100%); --ink: #6B2B52; --tile: rgba(30, 10, 36, .28); }
+.sky[data-sky="isya"]    { background: linear-gradient(180deg, #0A1128 0%, #15204A 60%, #25366A 100%); --ink: #16224A; }
+
+.dA { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #fff; padding: 48px 56px 0; display: flex; flex-direction: column; gap: 24px; }
+.a-grid { flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 24px; min-height: 0; }
+.a-tile { background: var(--tile); border: 1px solid rgba(255,255,255,.14); border-radius: 32px; padding: 28px 36px; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+.a-hero { grid-column: 1 / 9; grid-row: 1 / 5; display: flex; flex-direction: column; background: transparent; border-color: transparent; padding: 8px 0 0; }
+.a-mosque { font-size: 34px; font-weight: 700; letter-spacing: -0.01em; }
+.a-place { font-size: 22px; opacity: .75; }
+.a-arcwrap { flex: 1; position: relative; }
+.arc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.arc .path { fill: none; stroke: rgba(255,255,255,.42); stroke-width: 2.5; stroke-dasharray: 2 9; stroke-linecap: round; }
+.arc .hz { stroke: rgba(255,255,255,.25); stroke-width: 1.5; }
+.arc .mk { fill: rgba(255,255,255,.55); }
+.arc .mk.is-next { fill: #fff; }
+.arc .halo { fill: rgba(255, 233, 170, .22); }
+.arc .core { fill: #FFE7A3; }
+.arc .moon .core { fill: #E6EBF7; }
+.arc .moon .halo { fill: rgba(230, 235, 247, .12); }
+.a-count { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; }
+.a-lbl { font-size: 34px; font-weight: 500; opacity: .9; }
+.a-cd { font-size: 132px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.a-times { grid-column: 1 / 9; grid-row: 5 / 7; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 12px; }
+.a-pt { display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 22px; gap: 2px; }
+.a-pt .n { font-size: 28px; font-weight: 600; opacity: .85; }
+.a-pt .t { font-size: 62px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.a-pt .i { font-size: 20px; opacity: .75; }
+.a-pt.is-past { opacity: .5; }
+.a-pt.is-next { background: #fff; color: var(--ink); }
+.a-pt.is-next .n, .a-pt.is-next .i { opacity: 1; }
+.a-pt[data-p="terbit"] .t { font-weight: 500; }
+.a-clock { grid-column: 9 / 13; grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: center; }
+.a-time { font-size: 118px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.a-sec { font-size: 46px; opacity: .55; margin-left: 6px; font-weight: 600; }
+.a-date { font-size: 26px; margin-top: 10px; }
+.a-hijri { font-size: 24px; opacity: .78; }
+.a-verse { grid-column: 9 / 13; grid-row: 3 / 5; }
+.a-verse [data-ri] { display: flex; flex-direction: column; gap: 8px; height: 100%; justify-content: center; }
+.a-verse .arx { font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 44px; line-height: 1.55; }
+.a-verse .tr { font-size: 23px; line-height: 1.35; }
+.a-verse .ref { font-size: 19px; opacity: .72; }
+.a-khutbah { grid-column: 9 / 13; grid-row: 5 / 7; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.a-k-l { font-size: 21px; opacity: .78; }
+.a-k-t { font-size: 32px; font-weight: 700; line-height: 1.2; }
+.a-k-p { font-size: 21px; opacity: .85; }
+.a-ticker { height: 64px; margin: 0 -56px; background: rgba(0, 0, 0, .2); font-size: 25px; }
+.dA .ov { background: inherit; }
+
+/* ========= Direction B: Mihrab (stone and arch) ========= */
+.dB { --lime: #E8EAE3; --ink: #1D2A36; --teak: #5B3A23; --brass: #A77B2F; --brass-lt: #D7AE62; --stone: #D7DACF; --paper: #F7F8F4;
+  background: var(--lime); color: var(--ink); padding: 48px; font-family: 'Figtree', system-ui, sans-serif; }
+.b-grid { height: 100%; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 24px; }
+.b-arch { grid-column: 1 / 5; grid-row: 1 / 7; background: var(--ink); color: #F1F0EA; position: relative;
+  clip-path: path('M0 984 L0 330 C0 170 150 70 296 0 C442 70 592 170 592 330 L592 984 Z'); }
+.b-arch-line { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b-arch-line path { fill: none; stroke: var(--brass-lt); stroke-opacity: .45; stroke-width: 1.5; }
+.b-arch-in { position: absolute; inset: 0; padding: 128px 56px 44px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.b-mosque { font-family: 'Marcellus', serif; font-size: 27px; color: var(--brass-lt); letter-spacing: .04em; }
+.b-lbl { font-size: 28px; margin-top: 22px; opacity: .85; }
+.b-cd { font-family: 'Marcellus', serif; font-size: 96px; line-height: 1.05; margin-bottom: 20px; }
+.b-list { list-style: none; margin: auto 0 0; padding: 0; width: 100%; }
+.b-list li { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 18px; border-top: 1px solid rgba(215, 174, 98, .28); }
+.b-list li:last-child { border-bottom: 1px solid rgba(215, 174, 98, .28); }
+.b-list .n { font-size: 31px; }
+.b-list .r { text-align: right; }
+.b-list .t { font-family: 'Marcellus', serif; font-size: 46px; line-height: 1; }
+.b-list .i { display: block; font-size: 18px; opacity: .65; margin-top: 4px; }
+.b-list li.is-past { opacity: .45; }
+.b-list li.is-next { background: rgba(215, 174, 98, .16); color: #F6DFAE; }
+.b-verse { grid-column: 5 / 13; grid-row: 1 / 4; background: var(--paper); border-radius: 6px; padding: 44px 64px; position: relative; }
+.b-verse [data-ri] { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.b-verse .arx { font-family: 'Amiri', serif; font-size: 82px; line-height: 1.5; }
+.b-verse .tr { font-size: 31px; line-height: 1.4; max-width: 36ch; }
+.b-verse .ref { font-family: 'Marcellus', serif; font-size: 24px; color: var(--teak); }
+.b-clock { grid-column: 5 / 8; grid-row: 4 / 5; display: flex; flex-direction: column; justify-content: center; border-top: 2px solid var(--ink); }
+.b-time { font-family: 'Marcellus', serif; font-size: 74px; line-height: 1; }
+.b-date { font-size: 21px; margin-top: 6px; }
+.b-hijri { font-size: 20px; color: var(--teak); }
+.b-ann { grid-column: 8 / 13; grid-row: 4 / 5; background: var(--stone); border-radius: 6px; padding: 20px 32px; }
+.b-ann [data-ri] { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.b-ann .l { font-family: 'Marcellus', serif; font-size: 20px; color: var(--teak); }
+.b-ann .x { font-size: 26px; line-height: 1.3; }
+.b-slide { grid-column: 5 / 9; grid-row: 5 / 7; position: relative; overflow: hidden; border-radius: 6px; }
+.b-khutbah { grid-column: 9 / 13; grid-row: 5 / 7; background: var(--teak); color: #F4EEE6; border-radius: 6px; padding: 32px 36px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.b-k-l { font-family: 'Marcellus', serif; font-size: 22px; color: var(--brass-lt); }
+.b-k-t { font-size: 34px; font-weight: 600; line-height: 1.2; }
+.b-k-p { font-size: 21px; opacity: .85; }
+.dB .ov { background: var(--ink); color: #F1F0EA; }
+.dB .ov-t { font-family: 'Marcellus', serif; font-weight: 400; }
+
+/* ========= Direction C: Nusantara (indigo, soga, turmeric) ========= */
+.dC { --nila: #1B2A5E; --deep: #0F1838; --soga: #7E4520; --kunyit: #E8A93A; --kapur: #F4F3EF;
+  background: var(--deep); color: var(--kapur); padding: 40px 40px 0; display: flex; flex-direction: column; gap: 16px;
+  font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.c-grid { flex: 1; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 16px; min-height: 0; }
+.c-t { border-radius: 22px; padding: 26px 30px; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+.c-next { grid-column: 1 / 6; grid-row: 1 / 4; background: var(--kunyit); color: var(--deep); border-radius: 40px; padding: 34px 44px; display: flex; flex-direction: column; justify-content: space-between; }
+.c-phase { font-size: 32px; font-weight: 600; }
+.c-name { font-size: 150px; font-weight: 800; line-height: .9; letter-spacing: -0.04em; }
+.c-cd { font-size: 92px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.c-meta { display: flex; gap: 36px; font-size: 26px; font-weight: 500; }
+.c-meta b { font-weight: 800; }
+.c-times { grid-column: 6 / 9; grid-row: 1 / 4; background: var(--nila); display: flex; flex-direction: column; justify-content: space-between; padding: 22px 30px; }
+.c-pt { display: flex; justify-content: space-between; align-items: baseline; }
+.c-pt .n { font-size: 28px; font-weight: 500; }
+.c-pt .t { font-size: 46px; font-weight: 700; letter-spacing: -0.02em; }
+.c-pt.is-past { opacity: .45; }
+.c-pt.is-next { color: var(--kunyit); }
+.c-clock { grid-column: 9 / 13; grid-row: 1 / 2; background: var(--nila); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 30px; }
+.c-time { font-size: 76px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.c-dates { text-align: right; font-size: 20px; line-height: 1.35; }
+.c-dates span { display: block; }
+.c-dates span + span { color: var(--kunyit); }
+.c-slide { grid-column: 9 / 13; grid-row: 2 / 4; padding: 0; }
+.c-verse { grid-column: 1 / 6; grid-row: 4 / 7; background: var(--kapur); color: var(--deep); padding: 32px 44px; }
+.c-verse [data-ri] { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.c-verse .arx { font-family: 'Noto Naskh Arabic', 'Amiri', serif; font-size: 60px; line-height: 1.55; }
+.c-verse .tr { font-size: 28px; line-height: 1.35; font-weight: 500; }
+.c-verse .ref { font-size: 21px; color: var(--soga); font-weight: 700; }
+.c-khutbah { grid-column: 6 / 9; grid-row: 4 / 6; background: var(--soga); display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.c-k-l { font-size: 21px; color: #F6CF86; font-weight: 600; }
+.c-k-t { font-size: 31px; font-weight: 700; line-height: 1.15; }
+.c-k-p { font-size: 20px; opacity: .85; }
+.c-ann { grid-column: 6 / 9; grid-row: 6 / 7; background: var(--nila); display: flex; align-items: center; padding: 0 30px; }
+.c-ann .kawung { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c-ann [data-ri] { position: relative; font-size: 22px; font-weight: 600; line-height: 1.25; }
+.c-agenda { grid-column: 9 / 13; grid-row: 4 / 7; background: var(--nila); display: flex; flex-direction: column; gap: 14px; }
+.c-ag-h { font-size: 24px; font-weight: 700; color: var(--kunyit); }
+.c-ag { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.c-ag .d { background: var(--deep); border-radius: 14px; padding: 8px 10px; text-align: center; font-size: 18px; font-weight: 600; line-height: 1.2; }
+.c-ag .x { font-size: 24px; font-weight: 600; line-height: 1.2; }
+.c-ag .x small { display: block; font-size: 18px; font-weight: 400; opacity: .75; }
+.c-ticker { height: 60px; margin: 0 -40px; background: #0A1230; font-size: 24px; }
+.c-ticker .chip { background: var(--kunyit); color: var(--deep); font-weight: 800; padding: 0 22px; height: 100%; display: flex; align-items: center; flex: none; }
+.dC .ov { background: var(--deep); color: var(--kapur); }
+.dC .ov-t { color: var(--kunyit); font-weight: 800; }
+
+/* ========= Phone, shared ========= */
+.ph { width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; font-size: 15px; line-height: 1.4; position: relative; }
+.ph-status { height: 48px; flex: none; padding: 14px 30px 0; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; }
+.ph-status .net { display: flex; gap: 6px; align-items: center; font-size: 12px; font-weight: 600; }
+.ph-status svg { width: 16px; height: 16px; }
+.ph-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 12px; }
+.ph-scroll::-webkit-scrollbar { display: none; }
+.ph-hero { padding: 6px 22px 22px; position: relative; }
+.ph-mosque { font-weight: 700; font-size: 18px; }
+.ph-date { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; opacity: .8; }
+.ph-lbl { font-size: 15px; margin-top: 14px; }
+.ph-cd { font-size: 54px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.ph-sub { display: flex; gap: 16px; font-size: 13px; margin-top: 6px; }
+.ph-times { list-style: none; margin: 0 14px; padding: 10px 4px; display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; border-radius: 20px; }
+.ph-times li { display: flex; flex-direction: column; padding: 6px 0; border-radius: 12px; }
+.ph-times .n { font-size: 11px; opacity: .8; }
+.ph-times .t { font-size: 15px; font-weight: 700; }
+.ph-times li.is-past { opacity: .5; }
+.ph-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 14px; }
+.bt { border: 0; font: inherit; color: inherit; text-align: left; padding: 14px; border-radius: 20px; display: flex; flex-direction: column; gap: 4px; min-height: 92px; cursor: pointer; position: relative; overflow: hidden; }
+.bt svg.ic { width: 24px; height: 24px; margin-bottom: auto; }
+.bt b { font-size: 16px; }
+.bt span { font-size: 12.5px; opacity: .82; }
+.bt-quran { grid-row: span 2; }
+.bt-video, .bt-news { grid-column: span 2; }
+.bt-video { min-height: 132px; justify-content: flex-end; }
+.bt-video .play { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.bt-video .play svg { width: 16px; height: 16px; }
+.ph-card { margin: 12px 14px; padding: 16px 18px; border-radius: 20px; }
+.ph-card h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; opacity: .8; }
+.ph-card .arx { font-size: 26px; line-height: 1.7; }
+.ph-card .tr { font-size: 14.5px; }
+.ph-card .ref { font-size: 12px; opacity: .75; margin-top: 4px; }
+.ph-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid currentColor; border-color: rgba(127,127,127,.25); }
+.ph-row:first-of-type { border-top: 0; }
+.ph-row small { display: block; opacity: .75; font-size: 12px; }
+.ph-row .when { font-size: 12px; text-align: right; flex: none; opacity: .85; }
+.ph-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 10px 24px; }
+.ph-tabs button { border: 0; background: transparent; font: inherit; color: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; opacity: .6; cursor: pointer; border-radius: 12px; }
+.ph-tabs button[aria-current="true"] { opacity: 1; font-weight: 700; }
+.ph-tabs svg { width: 22px; height: 22px; }
+.ph-bar { display: flex; align-items: center; gap: 10px; padding: 4px 16px 10px; }
+.ph-bar button { border: 0; background: transparent; color: inherit; padding: 6px; cursor: pointer; display: grid; }
+.ph-bar svg { width: 22px; height: 22px; }
+.ph-bar h3 { margin: 0; font-size: 18px; }
+.q-head { text-align: center; padding: 8px 20px 16px; }
+.q-head .arx { font-size: 34px; }
+.q-head small { display: block; font-size: 12.5px; opacity: .75; }
+.q-play { margin: 10px auto 0; border: 0; font: inherit; font-size: 13px; font-weight: 600; padding: 9px 16px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.q-play svg { width: 14px; height: 14px; }
+.q-v { padding: 14px 20px; border-top: 1px solid rgba(127,127,127,.22); }
+.q-v .arx { font-size: 27px; line-height: 1.85; }
+.q-v .arx i { font-style: normal; font-size: 18px; opacity: .7; margin-right: 6px; }
+.q-v .tr { font-size: 14px; margin-top: 4px; }
+.q-v .tr b { font-weight: 600; opacity: .6; margin-right: 6px; }
+.au { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(127,127,127,.22); }
+.au:first-of-type { border-top: 0; }
+.au .pb { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; }
+.au .pb svg { width: 15px; height: 15px; }
+.au div { flex: 1; min-width: 0; }
+.au small { display: block; font-size: 12px; opacity: .75; }
+.au .d { font-size: 12px; opacity: .75; font-variant-numeric: tabular-nums; }
+
+/* Phone A */
+.pA { color: #fff; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+.pA .ph-hero .arcbox { position: relative; height: 120px; margin: 8px -6px 0; }
+.pA .ph-hero { text-align: center; }
+.pA .ph-date, .pA .ph-sub { justify-content: center; }
+.pA .ph-lbl { margin-top: 0; }
+.pA .ph-times, .pA .ph-card, .pA .bt { background: var(--tile); }
+.pA .ph-times li.is-next { background: #fff; color: var(--ink); opacity: 1; }
+.pA .bt-quran { background: #fff; color: var(--ink); }
+.pA .bt-video { background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(0,0,0,.2)), var(--tile); }
+.pA .bt-video .play { background: #fff; color: var(--ink); }
+.pA .ph-tabs { background: rgba(4, 10, 30, .32); }
+.pA .arx { font-family: 'Noto Naskh Arabic', 'Amiri', serif; }
+.pA .q-play, .pA .au .pb { background: #fff; color: var(--ink); }
+
+/* Phone B */
+.pB { --lime: #E8EAE3; --ink: #1D2A36; --teak: #5B3A23; --brass: #A77B2F; --brass-lt: #D7AE62; --stone: #D7DACF; --paper: #F7F8F4;
+  background: var(--lime); color: var(--ink); font-family: 'Figtree', system-ui, sans-serif; }
+.pB .ph-hero { color: #F1F0EA; background: var(--ink); text-align: center; padding: 74px 22px 26px; margin: 0 14px;
+  clip-path: path('M0 1000 L0 120 C0 64 96 24 181 0 C266 24 362 64 362 120 L362 1000 Z'); }
+.pB .ph-mosque { font-family: 'Marcellus', serif; font-weight: 400; color: var(--brass-lt); letter-spacing: .04em; font-size: 17px; }
+.pB .ph-date, .pB .ph-sub { justify-content: center; }
+.pB .ph-cd { font-family: 'Marcellus', serif; font-weight: 400; font-size: 56px; }
+.pB .ph-times { background: var(--paper); border-radius: 0 0 6px 6px; margin-top: 0; }
+.pB .ph-times li.is-next { background: var(--ink); color: #F6DFAE; opacity: 1; }
+.pB .ph-times .t { font-family: 'Marcellus', serif; font-weight: 400; }
+.pB .bt { background: var(--paper); border: 1px solid var(--stone); border-radius: 6px; }
+.pB .bt b, .pB .ph-bar h3, .pB .ph-card h4 { font-family: 'Marcellus', serif; font-weight: 400; }
+.pB .bt-quran { background: var(--teak); color: #F4EEE6; border-color: var(--teak); }
+.pB .bt-video { background: var(--ink); color: #F1F0EA; }
+.pB .bt-video .play { background: var(--brass-lt); color: var(--ink); }
+.pB .ph-card { background: var(--paper); border-radius: 6px; border: 1px solid var(--stone); }
+.pB .ph-card h4 { color: var(--teak); opacity: 1; font-size: 15px; }
+.pB .ph-card.ph-khutbah { background: var(--teak); color: #F4EEE6; border-color: var(--teak); }
+.pB .ph-card.ph-khutbah h4 { color: var(--brass-lt); }
+.pB .ph-tabs { background: var(--paper); border-top: 1px solid var(--stone); }
+.pB .arx { font-family: 'Amiri', serif; }
+.pB .q-play, .pB .au .pb { background: var(--ink); color: #F1F0EA; }
+
+/* Phone C */
+.pC { --nila: #1B2A5E; --deep: #0F1838; --soga: #7E4520; --kunyit: #E8A93A; --kapur: #F4F3EF;
+  background: var(--deep); color: var(--kapur); font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
+.pC .ph-hero { background: var(--kunyit); color: var(--deep); margin: 4px 14px 0; border-radius: 30px; padding: 18px 22px 20px; }
+.pC .ph-lbl { font-weight: 600; }
+.pC .ph-cd { font-weight: 800; }
+.pC .ph-sub b { font-weight: 800; }
+.pC .ph-times { background: var(--nila); margin-top: 10px; }
+.pC .ph-times li.is-next { color: var(--kunyit); opacity: 1; }
+.pC .bt { background: var(--nila); }
+.pC .bt-quran { background: var(--kapur); color: var(--deep); }
+.pC .bt-kajian { background: var(--soga); }
+.pC .bt-video { background: #24356F; }
+.pC .bt-video .play { background: var(--kunyit); color: var(--deep); }
+.pC .bt-news { background: var(--kapur); color: var(--deep); }
+.pC .ph-card { background: var(--nila); }
+.pC .ph-card.ph-verse { background: var(--kapur); color: var(--deep); }
+.pC .ph-card.ph-khutbah { background: var(--soga); }
+.pC .ph-card h4 { color: var(--kunyit); opacity: 1; }
+.pC .ph-card.ph-verse h4 { color: var(--soga); }
+.pC .ph-tabs { background: #0A1230; }
+.pC .ph-tabs button[aria-current="true"] { color: var(--kunyit); }
+.pC .arx { font-family: 'Noto Naskh Arabic', 'Amiri', serif; }
+.pC .q-play, .pC .au .pb { background: var(--kunyit); color: var(--deep); }
+.pC .kawung { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pC .ph-agenda { position: relative; overflow: hidden; }
+.pC .ph-agenda > *:not(.kawung) { position: relative; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Three directions for the mosque screen</h1>
+    <p class="intro">Each direction shows the same content on the TV in the prayer hall and on a worshipper's phone joined to the mosque Wi-Fi. The clock, countdown and iqamah timer run live. Drag the time slider to see the screens through a whole day, including the calm screen shown during congregational prayer.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Preview controls">
+    <div class="seg" role="group" aria-label="Direction">
+      <button type="button" id="dirA" data-dir="A" aria-pressed="true">A · Langit</button>
+      <button type="button" id="dirB" data-dir="B" aria-pressed="false">B · Mihrab</button>
+      <button type="button" id="dirC" data-dir="C" aria-pressed="false">C · Nusantara</button>
+    </div>
+    <div class="seg" role="group" aria-label="Language on screen">
+      <button type="button" id="langId" data-lang="id" aria-pressed="true">Bahasa Indonesia</button>
+      <button type="button" id="langEn" data-lang="en" aria-pressed="false">English</button>
+    </div>
+    <div class="timectl">
+      <label for="scrub">Time of day</label>
+      <input type="range" id="scrub" min="0" max="1439" step="1">
+      <output id="scrubOut" for="scrub">--:--</output>
+      <button type="button" class="ctl" id="live">Back to live time</button>
+    </div>
+  </div>
+
+  <section class="stage" aria-label="Preview">
+    <div>
+      <p class="device-label">TV in the prayer hall, 1920 × 1080</p>
+      <div class="tv-frame"><div class="tv-screen" id="tvScreen"><div class="scaled" id="tv"></div></div></div>
+    </div>
+    <div class="ph-col">
+      <p class="device-label">Worshipper's phone on the mosque Wi-Fi</p>
+      <div class="ph-frame"><div class="ph-screen" id="phScreen"><div class="scaled" id="phone"></div></div></div>
+    </div>
+  </section>
+
+  <section class="why" id="why" aria-live="polite"></section>
+
+  <section class="compare" aria-label="How the three compare">
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">A · Langit</th><th scope="col">B · Mihrab</th><th scope="col">C · Nusantara</th></tr></thead>
+      <tbody id="cmp"></tbody>
+    </table>
+  </section>
+
+  <footer class="foot">
+    <p>Sample content. Prayer times are for Jakarta on 22 November 2026 using the Kemenag method; the real device calculates them for each mosque's location. Masjid Al-Ikhlas and the speakers are fictional. Mosque pictures are drawn placeholders for licensed photos.</p>
+    <p>All three directions avoid blur effects and heavy animation so they stay smooth on a Raspberry Pi, and keep times at least 46 px tall on a 1080p TV so they read from the back of the hall.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // ---------- Data ----------
+  const P = [
+    { k: 'subuh', t: '04:01', iq: 10 }, { k: 'terbit', t: '05:19', iq: 0 }, { k: 'dzuhur', t: '11:39', iq: 10 },
+    { k: 'ashar', t: '15:02', iq: 10 }, { k: 'maghrib', t: '17:54', iq: 5 }, { k: 'isya', t: '19:07', iq: 10 },
+  ];
+  const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const fmt = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const iqT = p => fmt(toMin(p.t) + p.iq);
+  const MOSQUE = 'Masjid Al-Ikhlas', PLACE = 'Kebayoran Baru, Jakarta Selatan';
+
+  const T = {
+    id: {
+      p: { subuh: 'Subuh', terbit: 'Terbit', dzuhur: 'Dzuhur', ashar: 'Ashar', maghrib: 'Maghrib', isya: 'Isya' },
+      inL: n => `${n} dalam`, iqL: n => `Iqamah ${n} dalam`, next: 'Sholat berikutnya', untilIq: 'Menuju iqamah',
+      adhan: 'Adzan', iqamah: 'Iqamah', prayerNow: 'Sholat berjamaah sedang berlangsung', silence: 'Mohon nonaktifkan ponsel Anda',
+      friday: 'Khutbah Jumat', fridayWhen: 'Jumat, 27 November, 12:00', khatib: 'Khatib', imam: 'Imam',
+      kajian: 'Kajian pekan ini', agenda: 'Agenda masjid', news: 'Berita', ann: 'Pengumuman', verse: 'Ayat hari ini', hadith: 'Hadits hari ini',
+      home: 'Beranda', quran: "Al-Qur'an", classes: 'Kajian', audio: 'Audio', video: 'Video',
+      cont: 'Lanjutkan: Al-Kahf, ayat 10', nKajian: '3 kajian pekan ini', latest: 'Khutbah terbaru', play: 'Putar murottal', pause: 'Jeda murottal',
+      ayat: '7 ayat', makkiyah: 'Makkiyah', recordings: 'Rekaman kajian & khutbah', wifi: 'Wi-Fi Masjid', back: 'Kembali',
+    },
+    en: {
+      p: { subuh: 'Fajr', terbit: 'Sunrise', dzuhur: 'Dhuhr', ashar: 'Asr', maghrib: 'Maghrib', isya: 'Isha' },
+      inL: n => `${n} in`, iqL: n => `${n} iqamah in`, next: 'Next prayer', untilIq: 'Until iqamah',
+      adhan: 'Adhan', iqamah: 'Iqamah', prayerNow: 'Congregational prayer in progress', silence: 'Please silence your phone',
+      friday: 'Friday sermon', fridayWhen: 'Friday 27 November, 12:00', khatib: 'Khatib', imam: 'Imam',
+      kajian: 'Classes this week', agenda: 'Mosque events', news: 'News', ann: 'Announcement', verse: 'Verse of the day', hadith: 'Hadith of the day',
+      home: 'Home', quran: 'Quran', classes: 'Classes', audio: 'Audio', video: 'Video',
+      cont: 'Continue: Al-Kahf, verse 10', nKajian: '3 classes this week', latest: 'Latest sermon', play: 'Play recitation', pause: 'Pause recitation',
+      ayat: '7 verses', makkiyah: 'Meccan', recordings: 'Class and sermon recordings', wifi: 'Mosque Wi-Fi', back: 'Back',
+    },
+  };
+  const VERSES = [
+    { ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', id: 'Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.', en: 'Truly, it is in the remembrance of Allah that hearts find rest.', ref: { id: "QS. Ar-Ra'd 13:28", en: "Ar-Ra'd 13:28" }, kind: 'verse' },
+    { ar: 'خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ', id: 'Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lain.', en: 'The best of people are those who bring the most benefit to others.', ref: { id: 'HR. Ahmad dan Ath-Thabarani', en: 'Ahmad and at-Tabarani' }, kind: 'hadith' },
+  ];
+  const KHUTBAH = { title: { id: 'Menjaga lisan di era media sosial', en: 'Guarding the tongue in the age of social media' }, khatib: 'Ust. Ahmad Fauzi, Lc.', imam: 'Ust. Rizky Hidayat' };
+  const KAJIAN = [
+    { day: { id: 'Senin', en: 'Monday' }, when: { id: "Ba'da Maghrib", en: 'After Maghrib' }, title: { id: "Tafsir Juz 'Amma", en: "Tafsir of Juz 'Amma" }, who: 'Ust. Hanif Mubarok' },
+    { day: { id: 'Rabu', en: 'Wednesday' }, when: { id: "Ba'da Isya", en: 'After Isha' }, title: { id: 'Fiqih jual beli online', en: 'Fiqh of buying and selling online' }, who: 'Ust. Ahmad Fauzi, Lc.' },
+    { day: { id: 'Sabtu', en: 'Saturday' }, when: { id: "Ba'da Subuh", en: 'After Fajr' }, title: { id: 'Membangun keluarga sakinah', en: 'Building a peaceful family' }, who: 'Ustadzah Nurul Aini' },
+  ];
+  const EVENTS = [
+    { d: { id: 'Ahad\n6 Des', en: 'Sun\n6 Dec' }, t: '08:00', title: { id: 'Santunan anak yatim', en: 'Gathering for orphans' }, place: { id: 'Aula lantai 2', en: '2nd floor hall' } },
+    { d: { id: 'Sabtu\n12 Des', en: 'Sat\n12 Dec' }, t: '07:00', title: { id: 'Bazar UMKM jamaah', en: 'Community market' }, place: { id: 'Halaman masjid', en: 'Mosque courtyard' } },
+    { d: { id: '21–23\nDes', en: '21–23\nDec' }, t: '', title: { id: 'Pesantren kilat remaja', en: 'Youth Islamic camp' }, place: { id: 'Daftar di sekretariat', en: 'Register at the office' } },
+  ];
+  const ANN = [
+    { id: 'Mohon nonaktifkan nada dering ponsel selama berada di ruang sholat.', en: 'Please switch your phone to silent inside the prayer hall.' },
+    { id: 'Tempat wudhu wanita direnovasi hingga 5 Desember. Silakan gunakan area lantai 2.', en: "The women's ablution area is under renovation until 5 December. Please use the 2nd floor." },
+  ];
+  const NEWS = [
+    { id: 'Contoh berita: Masjid-masjid di Jakarta memperluas program kajian untuk remaja', en: 'Sample news: Jakarta mosques expand study programmes for teenagers' },
+    { id: 'Pendaftaran kelas tahsin dewasa dibuka hingga 30 November', en: 'Registration for adult Quran recitation classes is open until 30 November' },
+    { id: 'Perpustakaan anak masjid kini buka setiap Sabtu dan Ahad', en: "The mosque's children's library now opens every Saturday and Sunday" },
+  ];
+  const AUDIO = [
+    { title: { id: 'Khutbah: Menjaga lisan', en: 'Sermon: Guarding the tongue' }, who: 'Ust. Ahmad Fauzi, Lc.', d: '24:10' },
+    { title: { id: "Tafsir Juz 'Amma #12: An-Naba'", en: "Tafsir of Juz 'Amma #12: An-Naba'" }, who: 'Ust. Hanif Mubarok', d: '48:32' },
+    { title: { id: 'Murottal Surah Al-Mulk', en: 'Recitation of Surah Al-Mulk' }, who: { id: 'Imam masjid', en: 'Mosque imam' }, d: '09:45' },
+  ];
+  const VIDEO = { title: { id: 'Adab di dalam masjid', en: 'Etiquette inside the mosque' }, d: '2:14' };
+  const SLIDES = [
+    { k: 'demak', name: 'Masjid Agung Demak', place: { id: 'Jawa Tengah', en: 'Central Java' } },
+    { k: 'aceh', name: 'Masjid Raya Baiturrahman', place: { id: 'Banda Aceh', en: 'Banda Aceh' } },
+    { k: 'nabawi', name: 'Masjid an-Nabawi', place: { id: 'Madinah', en: 'Medina' } },
+  ];
+  const FATIHAH = [
+    ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 'Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.', 'In the name of Allah, the Most Compassionate, the Most Merciful.'],
+    ['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', 'Segala puji bagi Allah, Tuhan seluruh alam.', 'All praise is for Allah, Lord of all worlds.'],
+    ['الرَّحْمَٰنِ الرَّحِيمِ', 'Yang Maha Pengasih, Maha Penyayang.', 'The Most Compassionate, the Most Merciful.'],
+    ['مَالِكِ يَوْمِ الدِّينِ', 'Pemilik hari pembalasan.', 'Master of the Day of Judgement.'],
+    ['إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', 'Hanya kepada-Mu kami menyembah dan hanya kepada-Mu kami memohon pertolongan.', 'You alone we worship, and You alone we ask for help.'],
+    ['اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', 'Tunjukilah kami jalan yang lurus,', 'Guide us along the straight path,'],
+    ['صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', 'yaitu jalan orang-orang yang telah Engkau beri nikmat, bukan jalan mereka yang dimurkai dan bukan pula jalan mereka yang sesat.', 'the path of those You have blessed, not of those who earned Your anger, nor of those who went astray.'],
+  ];
+  const AR_NUM = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+  const DIRS = {
+    A: {
+      name: 'A · Langit', idea: 'The screen follows the sky.',
+      why: [
+        'Prayer times are set by the sun. Drawing the sun\'s path across the day, with each prayer as a point on it, lets someone at the back of the hall see where the day stands without reading anything.',
+        'The colours change with each prayer period: deep blue before Subuh, clear blue at Dzuhur, amber at Ashar, rose at Maghrib and night blue at Isya. A screen that runs all day never looks stale, and nothing on it needs to move to feel alive.',
+        'Plus Jakarta Sans was drawn for the city of Jakarta\'s own identity. It gives clear, wide numerals at distance and an Indonesian character without leaning on ornament.',
+        'The sun arc is the one bold moment. Everything else sits in quiet, see-through tiles so the arc and the countdown lead.',
+      ],
+      trade: [
+        'Every sky colour needs its own contrast check. The tiles carry a dark tint so white text stays readable on the bright midday sky.',
+        'It feels the most modern of the three and the least traditional. Some committees may want more visible Islamic or local character.',
+      ],
+      best: 'Urban mosques, modern buildings and younger congregations. It is also the easiest on the eyes in a dim hall at night, because the Isya palette is already dark.',
+      palette: [['Subuh', '#1A2152'], ['Dzuhur', '#2B5FA8'], ['Ashar', '#D9A660'], ['Maghrib', '#833A64'], ['Isya', '#0A1128']],
+      type: [["'Plus Jakarta Sans'", 'Plus Jakarta Sans', 'Times, headings and text', 'Ashar 15:02'], ["'Noto Naskh Arabic'", 'Noto Naskh Arabic', 'Quran and hadith', 'تَطْمَئِنُّ الْقُلُوبُ']],
+    },
+    B: {
+      name: 'B · Mihrab', idea: 'Quiet, architectural, built to last.',
+      why: [
+        'The mihrab arch is the most familiar shape inside any mosque. Placing the prayer timetable inside it gives the times an honoured place and points the screen toward its purpose.',
+        'The verse is set large in classical naskh as the centrepiece. The Quran itself becomes the decoration, instead of borrowed geometric patterns.',
+        'Limewash walls, teak wood and brass come from the materials of Indonesian mosques, from the teak pillars of Masjid Agung Demak to whitewashed village mosques.',
+        'Marcellus is based on Roman inscriptions, so the numbers feel carved rather than printed. Corners are nearly square and there is very little colour, so nothing competes with prayer.',
+      ],
+      trade: [
+        'A light screen is bright in a dark hall after Isya. The device would dim automatically or switch to the arch colour as the background at night.',
+        'It is the quietest of the three, so announcements draw less attention. Urgent notices would need a full-screen slide.',
+      ],
+      best: 'Grand or traditional mosques, formal settings and older congregations who value calm over novelty.',
+      palette: [['Limewash', '#E8EAE3'], ['Ink', '#1D2A36'], ['Teak', '#5B3A23'], ['Brass', '#A77B2F'], ['Stone', '#D7DACF']],
+      type: [["'Marcellus'", 'Marcellus', 'Times and headings', 'Ashar 15:02'], ["'Figtree'", 'Figtree', 'Translations and text', 'Khutbah Jumat'], ["'Amiri'", 'Amiri', 'Quran and hadith', 'تَطْمَئِنُّ الْقُلُوبُ']],
+    },
+    C: {
+      name: 'C · Nusantara', idea: 'Bold, local and readable from the back row.',
+      why: [
+        'Indigo and soga brown are the two natural dyes of classic Javanese batik. Turmeric yellow marks the one thing that matters most right now, the next prayer.',
+        'Each kind of content keeps its own colour: yellow is the next prayer, brown is the Friday sermon, white is the verse. Regular worshippers learn the code within a week and find what they need from across the hall.',
+        'Kawung, one of the oldest batik motifs, appears once as a texture behind the announcements. It signals local identity without turning the screen into a pattern.',
+        'Bricolage Grotesque at heavy weights gives very large, confident numbers. The dense grid shows the most at once: times, sermon, agenda, slideshow and news.',
+      ],
+      trade: [
+        'It is the busiest of the three and depends on mosques keeping content current. Tiles with nothing to show should fold away rather than sit empty.',
+        'The palette is strongly Indonesian. Mosques in other countries would get a different pair of colours on the same layout.',
+      ],
+      best: 'Active community mosques with many classes, events and youth programmes.',
+      palette: [['Nila (indigo)', '#1B2A5E'], ['Deep indigo', '#0F1838'], ['Soga', '#7E4520'], ['Kunyit (turmeric)', '#E8A93A'], ['Kapur (chalk)', '#F4F3EF']],
+      type: [["'Bricolage Grotesque'", 'Bricolage Grotesque', 'Times, headings and text', 'Ashar 15:02'], ["'Noto Naskh Arabic'", 'Noto Naskh Arabic', 'Quran and hadith', 'تَطْمَئِنُّ الْقُلُوبُ']],
+    },
+  };
+  const CMP = [
+    ['Feel', 'Calm, modern, changes through the day', 'Quiet, formal, timeless', 'Bold, warm, local'],
+    ['Reading from the back of the hall', 'Good', 'Good', 'Best: colour-coded and the largest type'],
+    ['Content shown at once', 'Medium', 'Medium', 'Most'],
+    ['Dark hall at night', 'Best: the Isya palette is already dark', 'Needs automatic dimming after Isya', 'Good'],
+    ['Indonesian identity', 'Light: Jakarta typeface', 'Through architecture: teak, limewash, the arch', 'Strong: batik colours and kawung'],
+    ['Risk', 'May feel too plain for some committees', 'Announcements get less attention', 'Looks cluttered if content is not kept up'],
+  ];
+
+  // ---------- State ----------
+  const state = { dir: 'A', lang: 'id', view: 'home', scrub: null, scrubAt: 0, playing: null };
+  try { const s = JSON.parse(localStorage.getItem('msd') || '{}'); if (s.dir) state.dir = s.dir; if (s.lang) state.lang = s.lang; } catch (e) {}
+  const save = () => { try { localStorage.setItem('msd', JSON.stringify({ dir: state.dir, lang: state.lang })); } catch (e) {} };
+  const L = o => (o && typeof o === 'object') ? o[state.lang] : o;
+  const t = () => T[state.lang];
+
+  function now() {
+    if (state.scrub == null) return new Date();
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    return new Date(d.getTime() + state.scrub * 60000 + (Date.now() - state.scrubAt));
+  }
+  function status(d) {
+    const m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+    const pr = P.filter(p => p.iq);
+    let praying = null;
+    for (const p of pr) {
+      const a = toMin(p.t);
+      if (m >= a && m < a + p.iq) return { mode: 'iqamah', p, target: a + p.iq, m, praying };
+      if (m >= a + p.iq && m < a + p.iq + 8) praying = p;
+    }
+    let p = pr.find(x => toMin(x.t) > m), target;
+    if (p) target = toMin(p.t); else { p = pr[0]; target = toMin(p.t) + 1440; }
+    return { mode: 'next', p, target, m, praying };
+  }
+  function sky(m) {
+    const s = toMin('04:01'), sr = toMin('05:19'), dz = toMin('11:39'), as = toMin('15:02'), mg = toMin('17:54'), is = toMin('19:07');
+    if (m < s || m >= is) return 'isya';
+    if (m < sr) return 'subuh';
+    if (m < dz) return 'pagi';
+    if (m < as) return 'siang';
+    if (m < mg) return 'ashar';
+    return 'maghrib';
+  }
+
+  // ---------- Pieces ----------
+  const ICON = {
+    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    book: '<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>',
+    audio: '<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+    pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    wifi: '<path d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
+    silent: '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 4l16 16"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  };
+  const ic = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+  const ARC = { x0: 40, x1: 960, base: 360, amp: 300 };
+  const arcPt = f => [ARC.x0 + (ARC.x1 - ARC.x0) * f, ARC.base - ARC.amp * Math.sin(Math.PI * f)];
+  const arcF = m => (m - toMin('04:01')) / (toMin('19:07') - toMin('04:01'));
+  function arcSVG() {
+    const pts = []; for (let i = 0; i <= 60; i++) pts.push(arcPt(i / 60).map(v => v.toFixed(1)).join(','));
+    const mk = P.map(p => { const [x, y] = arcPt(arcF(toMin(p.t))); return `<circle class="mk" data-p="${p.k}" cx="${x}" cy="${y}" r="9"/>`; }).join('');
+    return `<svg class="arc" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <line class="hz" x1="0" y1="${ARC.base}" x2="1000" y2="${ARC.base}"/>
+      <polyline class="path" points="${pts.join(' ')}"/>${mk}
+      <g class="sun"><circle class="halo" r="40"/><circle class="halo" r="27"/><circle class="core" r="17"/></g></svg>`;
+  }
+
+  function mosqueArt(kind, pal) {
+    const [skyA, skyB, ground, body, accent] = pal;
+    let b = '';
+    if (kind === 'demak') {
+      b = `<rect x="118" y="214" width="164" height="46" fill="${body}"/>
+        <polygon points="78,218 322,218 274,178 126,178" fill="${accent}"/>
+        <polygon points="136,181 264,181 234,146 166,146" fill="${accent}" opacity=".92"/>
+        <polygon points="172,149 228,149 200,110" fill="${accent}" opacity=".85"/>
+        <rect x="198" y="96" width="4" height="16" fill="${accent}"/><circle cx="200" cy="94" r="5" fill="${accent}"/>
+        ${[140, 170, 200, 230, 260].map(x => `<rect x="${x - 3}" y="222" width="6" height="38" fill="${ground}" opacity=".35"/>`).join('')}`;
+    } else if (kind === 'aceh') {
+      b = `<rect x="80" y="200" width="240" height="60" fill="${body}"/>
+        ${[[200, 200, 42], [128, 202, 24], [272, 202, 24]].map(([x, y, r]) => `<path d="M${x - r} ${y} Q${x - r} ${y - r * 1.5} ${x} ${y - r * 1.75} Q${x + r} ${y - r * 1.5} ${x + r} ${y} Z" fill="${accent}"/><rect x="${x - 1.5}" y="${y - r * 1.75 - 16}" width="3" height="16" fill="${accent}"/>`).join('')}
+        <rect x="338" y="120" width="16" height="140" fill="${body}"/><path d="M334 120 L346 96 L358 120Z" fill="${accent}"/>
+        ${[100, 140, 180, 220, 260, 300].map(x => `<path d="M${x - 8} 260 V238 Q${x} 226 ${x + 8} 238 V260Z" fill="${ground}" opacity=".35"/>`).join('')}`;
+    } else {
+      b = `<rect x="70" y="214" width="260" height="46" fill="${body}"/>
+        <path d="M160 214 Q160 158 200 150 Q240 158 240 214 Z" fill="${accent}"/><rect x="198.5" y="132" width="3" height="20" fill="${accent}"/>
+        ${[96, 304].map(x => `<rect x="${x - 7}" y="96" width="14" height="164" fill="${body}"/><rect x="${x - 11}" y="140" width="22" height="6" fill="${body}"/><path d="M${x - 7} 96 L${x} 74 L${x + 7} 96Z" fill="${body}"/>`).join('')}`;
+    }
+    const gid = 'g' + Math.random().toString(36).slice(2, 7);
+    return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skyA}"/><stop offset="1" stop-color="${skyB}"/></linearGradient></defs>
+      <rect width="400" height="300" fill="url(#${gid})"/><rect y="258" width="400" height="42" fill="${ground}"/>${b}</svg>`;
+  }
+  const slidesHTML = pal => SLIDES.map((s, i) => `<div class="slide" data-ri ${i ? 'hidden' : ''}>${mosqueArt(s.k, pal)}<div class="slide-cap"><b>${s.name}</b><span>${L(s.place)}</span></div></div>`).join('');
+  const verseItems = (cls = '') => VERSES.map((v, i) => `<div data-ri ${i ? 'hidden' : ''}><div class="arx ar ${cls}" lang="ar">${v.ar}</div><div class="tr">${v[state.lang]}</div><div class="ref">${L(v.ref)}</div></div>`).join('');
+  const tickerItems = () => {
+    const items = [...ANN.map(a => L(a)), ...NEWS.map(n => L(n))];
+    const run = items.map(x => `<span>${x}</span><span class="tk-sep" lang="ar">۞</span>`).join('');
+    return `<div class="tk-track"><span>${run}</span><span aria-hidden="true">${run}</span></div>`;
+  };
+  const overlay = () => `<div class="ov" hidden>${ic('silent')}<div class="ov-t">${t().prayerNow}</div><div class="ov-s">${t().silence}</div></div>`;
+  const kawung = (stroke, op) => `<svg class="kawung" aria-hidden="true"><defs><pattern id="kw${state.dir}${Math.random().toString(36).slice(2,6)}" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="scale(1.6)">
+      ${[[14, 14, 45], [42, 14, -45], [14, 42, -45], [42, 42, 45]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="6.5" transform="rotate(${r} ${x} ${y})" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="1.4"/>`).join('')}
+      <circle cx="28" cy="28" r="2.4" fill="${stroke}" fill-opacity="${op}"/><circle cx="0" cy="0" r="2.4" fill="${stroke}" fill-opacity="${op}"/><circle cx="56" cy="0" r="2.4" fill="${stroke}" fill-opacity="${op}"/><circle cx="0" cy="56" r="2.4" fill="${stroke}" fill-opacity="${op}"/><circle cx="56" cy="56" r="2.4" fill="${stroke}" fill-opacity="${op}"/>
+    </pattern></defs><rect width="100%" height="100%" fill="url(#__ID__)"/></svg>`.replace(/id="(kw[^"]+)"([\s\S]*)__ID__/, 'id="$1"$2$1');
+
+  // ---------- TV renders ----------
+  function tvA() {
+    const N = t().p;
+    return `<div class="tv dA sky" data-sky="isya">
+      <div class="a-grid">
+        <section class="a-tile a-hero">
+          <div><div class="a-mosque">${MOSQUE}</div><div class="a-place">${PLACE}</div></div>
+          <div class="a-arcwrap">${arcSVG()}<div class="a-count"><div class="a-lbl" data-t="label"></div><div class="a-cd num" data-t="cd"></div></div></div>
+        </section>
+        <section class="a-tile a-times">${P.map(p => `<div class="a-pt" data-p="${p.k}"><span class="n">${N[p.k]}</span><span class="t num">${p.t}</span><span class="i num">${p.iq ? `${t().iqamah} ${iqT(p)}` : '&nbsp;'}</span></div>`).join('')}</section>
+        <section class="a-tile a-clock"><div class="a-time num"><span data-t="clock"></span><span class="a-sec" data-t="sec"></span></div><div class="a-date" data-t="date"></div><div class="a-hijri" data-t="hijri"></div></section>
+        <section class="a-tile a-verse" data-rot>${verseItems()}</section>
+        <section class="a-tile a-khutbah"><div class="a-k-l">${t().friday}</div><div class="a-k-l">${t().fridayWhen}</div><div class="a-k-t">${L(KHUTBAH.title)}</div><div class="a-k-p">${t().khatib}: ${KHUTBAH.khatib}</div></section>
+      </div>
+      <div class="ticker a-ticker">${tickerItems()}</div>
+      ${overlay()}
+    </div>`;
+  }
+  function tvB() {
+    const N = t().p;
+    const pal = ['#C9D3D6', '#EEF0EA', '#B9BCB0', '#F7F8F4', '#5B3A23'];
+    return `<div class="tv dB">
+      <div class="b-grid">
+        <section class="b-arch">
+          <svg class="b-arch-line" viewBox="0 0 592 984" preserveAspectRatio="none" aria-hidden="true"><path d="M18 966 L18 334 C18 184 160 90 296 20 C432 90 574 184 574 334 L574 966 Z"/></svg>
+          <div class="b-arch-in">
+            <div class="b-mosque">${MOSQUE}</div>
+            <div class="b-lbl" data-t="label"></div>
+            <div class="b-cd num" data-t="cd"></div>
+            <ol class="b-list">${P.map(p => `<li data-p="${p.k}"><span class="n">${N[p.k]}</span><span class="r"><span class="t num">${p.t}</span><span class="i num">${p.iq ? `${t().iqamah} ${iqT(p)}` : ''}</span></span></li>`).join('')}</ol>
+          </div>
+        </section>
+        <section class="b-verse" data-rot>${verseItems()}</section>
+        <section class="b-clock"><div class="b-time num" data-t="clock"></div><div class="b-date" data-t="date"></div><div class="b-hijri" data-t="hijri"></div></section>
+        <section class="b-ann" data-rot>${ANN.map((a, i) => `<div data-ri ${i ? 'hidden' : ''}><div class="l">${t().ann}</div><div class="x">${L(a)}</div></div>`).join('')}</section>
+        <section class="b-slide" data-rot>${slidesHTML(pal)}</section>
+        <section class="b-khutbah"><div class="b-k-l">${t().friday}</div><div class="b-k-p">${t().fridayWhen}</div><div class="b-k-t">${L(KHUTBAH.title)}</div><div class="b-k-p">${t().khatib}: ${KHUTBAH.khatib}<br>${t().imam}: ${KHUTBAH.imam}</div></section>
+      </div>
+      ${overlay()}
+    </div>`;
+  }
+  function tvC() {
+    const N = t().p;
+    const pal = ['#24356F', '#E8A93A', '#0F1838', '#F4F3EF', '#7E4520'];
+    return `<div class="tv dC">
+      <div class="c-grid">
+        <section class="c-t c-next"><div class="c-phase" data-t="phase"></div><div><div class="c-name" data-t="name"></div><div class="c-cd num" data-t="cd"></div></div><div class="c-meta"><span>${t().adhan} <b class="num" data-t="adhan"></b></span><span>${t().iqamah} <b class="num" data-t="iqt"></b></span></div></section>
+        <section class="c-t c-times">${P.map(p => `<div class="c-pt" data-p="${p.k}"><span class="n">${N[p.k]}</span><span class="t num">${p.t}</span></div>`).join('')}</section>
+        <section class="c-t c-clock"><div class="c-time num" data-t="clock"></div><div class="c-dates"><span data-t="date"></span><span data-t="hijri"></span></div></section>
+        <section class="c-t c-slide" data-rot>${slidesHTML(pal)}</section>
+        <section class="c-t c-verse" data-rot>${verseItems()}</section>
+        <section class="c-t c-khutbah"><div class="c-k-l">${t().friday}</div><div class="c-k-p">${t().fridayWhen}</div><div class="c-k-t">${L(KHUTBAH.title)}</div><div class="c-k-p">${KHUTBAH.khatib}</div></section>
+        <section class="c-t c-ann" data-rot>${kawung('#E8A93A', .28)}${ANN.map((a, i) => `<div data-ri ${i ? 'hidden' : ''}>${L(a)}</div>`).join('')}</section>
+        <section class="c-t c-agenda"><div class="c-ag-h">${t().agenda}</div>${[...KAJIAN.slice(0, 2).map(k => ({ d: L(k.day) + '\n' + L(k.when), x: L(k.title), s: k.who })), ...EVENTS.slice(0, 2).map(e => ({ d: L(e.d), x: L(e.title), s: (e.t ? e.t + ', ' : '') + L(e.place) }))].map(a => `<div class="c-ag"><div class="d">${a.d.replace('\n', '<br>')}</div><div class="x">${a.x}<small>${a.s}</small></div></div>`).join('')}</section>
+      </div>
+      <div class="ticker c-ticker"><span class="chip">${t().news}</span>${tickerItems()}</div>
+      ${overlay()}
+    </div>`;
+  }
+
+  // ---------- Phone render ----------
+  function phone() {
+    const d = state.dir, N = t().p, X = t();
+    const hero = `<header class="ph-hero">
+        <div class="ph-mosque">${MOSQUE}</div>
+        <div class="ph-date"><span data-t="date"></span><span data-t="hijri"></span></div>
+        ${d === 'A' ? `<div class="arcbox">${arcSVG()}</div>` : ''}
+        <div class="ph-lbl" data-t="label"></div>
+        <div class="ph-cd num" data-t="cd"></div>
+        <div class="ph-sub"><span>${X.adhan} <b class="num" data-t="adhan"></b></span><span>${X.iqamah} <b class="num" data-t="iqt"></b></span></div>
+      </header>`;
+    const times = `<ol class="ph-times">${P.map(p => `<li data-p="${p.k}"><span class="n">${N[p.k]}</span><span class="t num">${p.t}</span></li>`).join('')}</ol>`;
+    const bento = `<div class="ph-bento">
+        <button type="button" class="bt bt-quran" data-go="quran">${ic('book', 'ic')}<b>${X.quran}</b><span>${X.cont}</span></button>
+        <button type="button" class="bt bt-kajian" data-go="kajian">${ic('cal', 'ic')}<b>${X.classes}</b><span>${X.nKajian}</span></button>
+        <button type="button" class="bt bt-audio" data-go="kajian">${ic('audio', 'ic')}<b>${X.audio}</b><span>${X.latest}</span></button>
+        <button type="button" class="bt bt-video"><span class="play">${ic('play')}</span><span>${X.video}, ${VIDEO.d}</span><b>${L(VIDEO.title)}</b></button>
+        <div class="bt bt-news"><span>${X.news}</span><b>${L(NEWS[1])}</b></div>
+      </div>`;
+    const v = VERSES[0];
+    const cards = `
+      <section class="ph-card ph-verse"><h4>${X.verse}</h4><div class="arx ar" lang="ar">${v.ar}</div><div class="tr">${v[state.lang]}</div><div class="ref">${L(v.ref)}</div></section>
+      <section class="ph-card ph-khutbah"><h4>${X.friday}</h4><div><b>${L(KHUTBAH.title)}</b></div><div class="ref">${X.fridayWhen}</div><div class="ref">${X.khatib}: ${KHUTBAH.khatib}</div></section>
+      <section class="ph-card ph-agenda">${d === 'C' ? kawung('#E8A93A', .14) : ''}<h4>${X.agenda}</h4>${EVENTS.map(e => `<div class="ph-row"><div>${L(e.title)}<small>${L(e.place)}</small></div><div class="when">${L(e.d).replace('\n', ' ')}${e.t ? '<br>' + e.t : ''}</div></div>`).join('')}</section>
+      <section class="ph-card ph-ann"><h4>${X.ann}</h4><div>${L(ANN[1])}</div></section>`;
+    const playing = state.playing;
+    const quran = `<div class="ph-bar"><button type="button" data-go="home" aria-label="${X.back}">${ic('back')}</button><h3>${X.quran}</h3></div>
+      <div class="q-head"><div class="arx" lang="ar">سُورَةُ الفَاتِحَة</div><small>Al-Fatihah, ${X.ayat}, ${X.makkiyah}</small>
+        <button type="button" class="q-play" data-play="q">${ic(playing === 'q' ? 'pause' : 'play')}${playing === 'q' ? X.pause : X.play}</button></div>
+      ${FATIHAH.map((a, i) => `<div class="q-v"><div class="arx ar" lang="ar">${a[0]} <i>﴿${AR_NUM(i + 1)}﴾</i></div><div class="tr"><b>${i + 1}</b>${state.lang === 'id' ? a[1] : a[2]}</div></div>`).join('')}`;
+    const kaj = `<div class="ph-bar"><button type="button" data-go="home" aria-label="${X.back}">${ic('back')}</button><h3>${X.classes}</h3></div>
+      <section class="ph-card ph-khutbah"><h4>${X.friday}</h4><div><b>${L(KHUTBAH.title)}</b></div><div class="ref">${X.fridayWhen}</div><div class="ref">${X.khatib}: ${KHUTBAH.khatib}</div></section>
+      <section class="ph-card"><h4>${X.kajian}</h4>${KAJIAN.map(k => `<div class="ph-row"><div>${L(k.title)}<small>${k.who}</small></div><div class="when">${L(k.day)}<br>${L(k.when)}</div></div>`).join('')}</section>
+      <section class="ph-card"><h4>${X.recordings}</h4>${AUDIO.map((a, i) => `<div class="au"><button type="button" class="pb" data-play="a${i}" aria-label="${X.play}">${ic(playing === 'a' + i ? 'pause' : 'play')}</button><div>${L(a.title)}<small>${L(a.who)}</small></div><span class="d">${a.d}</span></div>`).join('')}</section>`;
+    return `<div class="ph p${d} ${d === 'A' ? 'sky' : ''}" data-sky="isya">
+      <div class="ph-status"><span class="num" data-t="clock"></span><span class="net">${ic('wifi')}${X.wifi}</span></div>
+      <div class="ph-scroll">
+        <div class="ph-view" data-view="home" ${state.view === 'home' ? '' : 'hidden'}>${hero}${times}${bento}${cards}</div>
+        <div class="ph-view" data-view="quran" ${state.view === 'quran' ? '' : 'hidden'}>${quran}</div>
+        <div class="ph-view" data-view="kajian" ${state.view === 'kajian' ? '' : 'hidden'}>${kaj}</div>
+      </div>
+      <nav class="ph-tabs">
+        ${[['home', 'home', X.home], ['quran', 'book', X.quran], ['kajian', 'audio', X.classes]].map(([v, i, l]) => `<button type="button" data-go="${v}" aria-current="${state.view === v}">${ic(i)}${l}</button>`).join('')}
+      </nav>
+    </div>`;
+  }
+
+  // ---------- Why panel ----------
+  function why() {
+    const D = DIRS[state.dir];
+    return `<div>
+        <h2>${D.name}</h2><p class="idea">${D.idea}</p>
+        <h3>Why this direction</h3><ul>${D.why.map(x => `<li>${x}</li>`).join('')}</ul>
+        <h3>Trade-offs</h3><ul>${D.trade.map(x => `<li>${x}</li>`).join('')}</ul>
+        <h3>Best for</h3><p>${D.best}</p>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Colour</h3>
+        <div class="swatches">${D.palette.map(([n, c]) => `<div class="sw"><i style="background:${c}"></i><span><b>${n}</b>${c}</span></div>`).join('')}</div>
+        <h3>Type</h3>
+        <div class="typespec">${D.type.map(([ff, n, role, s]) => `<div><div class="sample" style="font-family:${ff}, serif" ${/[؀-ۿ]/.test(s) ? 'lang="ar" dir="rtl"' : ''}>${s}</div><div class="role">${n}: ${role}</div></div>`).join('')}</div>
+      </div>`;
+  }
+  function cmp() {
+    const col = { A: 1, B: 2, C: 3 }[state.dir];
+    return CMP.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td class="${i + 1 === col ? 'on' : ''}">${c}</td>`).join('')}</tr>`).join('');
+  }
+
+  // ---------- Mount and tick ----------
+  const $ = s => document.querySelector(s);
+  const tvEl = $('#tv'), phEl = $('#phone');
+  let lastKey = '';
+
+  function render() {
+    tvEl.innerHTML = { A: tvA, B: tvB, C: tvC }[state.dir]();
+    phEl.innerHTML = phone();
+    $('#why').innerHTML = why();
+    $('#cmp').innerHTML = cmp();
+    document.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === state.dir));
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang));
+    lastKey = '';
+    fit(); tick();
+  }
+  function renderPhone() {
+    const sc = phEl.querySelector('.ph-scroll'); const top = sc ? sc.scrollTop : 0;
+    phEl.innerHTML = phone(); lastKey = ''; tick();
+    const sc2 = phEl.querySelector('.ph-scroll'); if (sc2 && state.view === 'home') sc2.scrollTop = top;
+  }
+
+  function cd(sec) {
+    sec = Math.max(0, Math.floor(sec));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+    const p2 = n => String(n).padStart(2, '0');
+    return h ? `${h}:${p2(m)}:${p2(s)}` : `${p2(m)}:${p2(s)}`;
+  }
+  const setAll = (k, v) => document.querySelectorAll(`[data-t="${k}"]`).forEach(e => { if (e.textContent !== v) e.textContent = v; });
+
+  function tick() {
+    const d = now(), st = status(d), X = t(), loc = state.lang === 'id' ? 'id-ID' : 'en-GB';
+    const name = X.p[st.p.k];
+    setAll('clock', String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+    setAll('sec', String(d.getSeconds()).padStart(2, '0'));
+    setAll('label', st.mode === 'iqamah' ? X.iqL(name) : X.inL(name));
+    setAll('phase', st.mode === 'iqamah' ? X.untilIq : X.next);
+    setAll('name', name);
+    setAll('cd', cd((st.target - st.m) * 60));
+    setAll('adhan', st.p.t);
+    setAll('iqt', iqT(st.p));
+    const key = state.lang + d.toDateString();
+    if (key !== lastKey) {
+      lastKey = key;
+      let g = '', h = '';
+      try { g = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { g = d.toDateString(); }
+      try { h = new Intl.DateTimeFormat(loc + '-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) { h = ''; }
+      setAll('date', g); setAll('hijri', h);
+    }
+    document.querySelectorAll('[data-p]').forEach(el => {
+      const p = P.find(x => x.k === el.dataset.p);
+      const isNext = p === st.p;
+      el.classList.toggle('is-next', isNext);
+      el.classList.toggle('is-past', !isNext && toMin(p.t) <= st.m && !(st.mode === 'next' && st.target >= 1440));
+    });
+    const sk = sky(st.m);
+    document.querySelectorAll('.sky').forEach(el => { if (el.dataset.sky !== sk) el.dataset.sky = sk; });
+    const f = arcF(st.m), night = f < 0 || f > 1;
+    const [x, y] = night ? [500, 70] : arcPt(f);
+    document.querySelectorAll('.arc .sun').forEach(g => { g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`); g.classList.toggle('moon', night); });
+    const ov = tvEl.querySelector('.ov'); if (ov) ov.hidden = !st.praying;
+    if (state.scrub != null) { $('#scrubOut').value = fmt(st.m); $('#scrub').value = Math.floor(st.m) % 1440; }
+    else { $('#scrubOut').value = fmt(st.m); $('#scrub').value = Math.floor(st.m); }
+  }
+
+  let rotI = 0;
+  function rotate() {
+    rotI++;
+    document.querySelectorAll('[data-rot]').forEach(c => {
+      const items = c.querySelectorAll(':scope > [data-ri]'); if (items.length < 2) return;
+      items.forEach((it, i) => { it.hidden = i !== rotI % items.length; });
+    });
+  }
+
+  function fit() {
+    const tvS = $('#tvScreen').clientWidth / 1920; tvEl.style.transform = `scale(${tvS})`;
+    const phS = $('#phScreen').clientWidth / 390; phEl.style.transform = `scale(${phS})`;
+  }
+  new ResizeObserver(fit).observe(document.querySelector('.stage'));
+
+  // ---------- Events ----------
+  document.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { state.dir = b.dataset.dir; save(); render(); }));
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; save(); render(); }));
+  $('#scrub').addEventListener('input', e => { state.scrub = Number(e.target.value); state.scrubAt = Date.now(); tick(); });
+  $('#live').addEventListener('click', () => { state.scrub = null; tick(); });
+  phEl.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go) { state.view = go.dataset.go; renderPhone(); const sc = phEl.querySelector('.ph-scroll'); if (sc && state.view !== 'home') sc.scrollTop = 0; return; }
+    const pl = e.target.closest('[data-play]');
+    if (pl) { state.playing = state.playing === pl.dataset.play ? null : pl.dataset.play; renderPhone(); }
+  });
+
+  render();
+  setInterval(tick, 1000);
+  setInterval(rotate, 8000);
+})();
+</script>

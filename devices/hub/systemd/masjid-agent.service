@@ -1,0 +1,29 @@
+[Unit]
+Description=Masjid hub agent (API, TV page, clock)
+After=network.target
+
+[Service]
+Type=simple
+User=masjid
+Group=masjid
+ExecStart=/usr/bin/node /opt/masjid/agent/main.js
+Restart=always
+RestartSec=2
+# Hard ceiling; the working target is < 150 MB RSS.
+MemoryMax=200M
+# Non-root user binds port 80 through this capability only.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/masjid /var/log/masjid
+PrivateTmp=true
+Environment=MASJID_DATA_DIR=/var/lib/masjid
+Environment=MASJID_SCREEN_DIR=/opt/masjid/screen
+Environment=MASJID_PHONE_DIR=/opt/masjid/phone
+Environment=MASJID_STATE_FILE=/var/lib/masjid/clock.json
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

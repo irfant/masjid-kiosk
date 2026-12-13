@@ -1,0 +1,15 @@
+[Unit]
+Description=Static address and radio unblock for the masjid test hotspot (wlan0)
+Before=hostapd.service dnsmasq.service
+After=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=-/usr/sbin/rfkill unblock wlan
+ExecStart=/bin/sh -c 'ip link set wlan0 up && ip addr replace 192.168.50.1/24 dev wlan0'
+ExecStop=/bin/sh -c 'ip addr flush dev wlan0'
+
+[Install]
+WantedBy=multi-user.target

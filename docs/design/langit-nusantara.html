@@ -1,0 +1,793 @@
+<meta charset="utf-8">
+<title>Langit Nusantara Screen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..700&family=Inter:wght@400..700&family=Marcellus&family=Noto+Naskh+Arabic:wght@400..700&family=Plus+Jakarta+Sans:wght@400..800&display=swap">
+<style>
+/* Layout: review page = controls, TV (16:9) beside phone, then how the combined direction and the theme files work. */
+:root {
+  --bg: #F3F4F6; --fg: #14181E; --muted: #5A6270; --line: #D9DDE3; --panel: #FFFFFF; --accent: #2B5A8A; --chip: #E7EAEF; --code: #F6F7F9;
+  --ui: 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E1115; --fg: #E8EBEF; --muted: #9AA3AF; --line: #272C34; --panel: #161A20; --accent: #8FB6DE; --chip: #20252D; --code: #11151A; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0E1115; --fg: #E8EBEF; --muted: #9AA3AF; --line: #272C34; --panel: #161A20; --accent: #8FB6DE; --chip: #20252D; --code: #11151A; color-scheme: dark }
+
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font-family: var(--ui); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 32px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.intro { max-width: 70ch; color: var(--muted); margin: 8px 0 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; }
+.seg { display: inline-flex; background: var(--chip); border-radius: 12px; padding: 4px; gap: 2px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: transparent; color: var(--fg); padding: 8px 14px; border-radius: 9px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--panel); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.seg button:focus-visible, .ctl:focus-visible, .ph button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.timectl { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.timectl input[type=range] { width: 200px; max-width: 50vw; accent-color: var(--accent); }
+.timectl output { font-variant-numeric: tabular-nums; color: var(--fg); font-weight: 600; min-width: 4ch; }
+.ctl { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
+.device-label { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.tv-frame { background: #08090B; padding: 10px; border-radius: 16px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.45); }
+.tv-screen { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; }
+.ph-frame { background: #08090B; padding: 9px; border-radius: 46px; box-shadow: 0 20px 40px -20px rgba(0,0,0,.45); max-width: 300px; }
+.ph-screen { position: relative; width: 100%; aspect-ratio: 390 / 844; overflow: hidden; border-radius: 38px; }
+.scaled { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 28px; }
+.panel h2 { margin: 0 0 4px; font-size: 24px; letter-spacing: -0.01em; }
+.panel h3 { font-size: 15px; margin: 20px 0 8px; }
+.panel p { margin: 0; max-width: 72ch; }
+.panel ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; max-width: 72ch; }
+.lead { color: var(--muted); font-size: 17px; }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.tcard { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: transparent; color: var(--fg); font: inherit; text-align: left; cursor: pointer; padding: 0; }
+.tcard[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tcard .strip { display: flex; height: 44px; }
+.tcard .strip i { flex: 1; }
+.tcard div.b { padding: 10px 12px; }
+.tcard b { display: block; }
+.tcard span { font-size: 13px; color: var(--muted); }
+details { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; }
+summary { cursor: pointer; padding: 12px 14px; font-weight: 600; }
+.codebox { position: relative; border-top: 1px solid var(--line); }
+pre { margin: 0; padding: 14px; overflow-x: auto; background: var(--code); font-size: 12.5px; line-height: 1.5; max-height: 420px; border-radius: 0 0 12px 12px; }
+.copy { position: absolute; top: 10px; right: 10px; }
+.credits { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14px; }
+.credits a { color: var(--accent); }
+.foot { font-size: 13px; color: var(--muted); max-width: 90ch; }
+.foot p { margin: 0 0 6px; }
+@media (max-width: 900px) {
+  .stage { grid-template-columns: 1fr; }
+  .ph-col { justify-self: center; width: min(300px, 100%); }
+  .cols, .themes { grid-template-columns: 1fr; }
+  .panel { padding: 20px; }
+}
+
+/* ================= Kiosk layout. Every colour, font and radius comes from the active theme file. ================= */
+.tv, .ph, .tv *, .ph * { box-sizing: border-box; }
+.k { background: var(--sky); color: var(--text); font-family: var(--f-body); position: relative; overflow: hidden; }
+.num { font-variant-numeric: tabular-nums; }
+.ar { direction: rtl; text-align: right; font-family: var(--f-ar); }
+.pat { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--text); }
+.disp { font-family: var(--f-display); }
+.tile { background: var(--tile); border: 1px solid var(--tile-border); border-radius: var(--r); position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+
+/* arc */
+.arc { width: 100%; height: 100%; display: block; }
+.arc .path { fill: none; stroke: var(--text); stroke-opacity: .45; stroke-width: 2.5; stroke-dasharray: 2 9; stroke-linecap: round; }
+.arc .hz { stroke: var(--text); stroke-opacity: .22; stroke-width: 1.5; }
+.arc .mk { fill: var(--text); fill-opacity: .5; }
+.arc .mk.is-next { fill: var(--next-bg); fill-opacity: 1; }
+.arc .halo { fill: var(--sun); fill-opacity: .22; }
+.arc .core { fill: var(--sun); }
+.arc .moon .halo { fill: var(--moon); fill-opacity: .12; }
+.arc .moon .core { fill: var(--moon); }
+
+/* photos */
+.photos { position: absolute; inset: 0; }
+.photo { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
+.photo.on { opacity: 1; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.62)); }
+.photo figcaption b { display: block; }
+.photo figcaption small { display: block; opacity: .78; }
+@media (prefers-reduced-motion: reduce) { .photo { transition: none; } .tk-track { animation: none !important; } }
+
+/* ticker */
+.ticker { overflow: hidden; white-space: nowrap; display: flex; align-items: center; background: var(--ticker-bg); color: var(--ticker-fg); }
+.ticker .chip { position: relative; z-index: 1; background: var(--chip-bg); color: var(--chip-fg); font-weight: 800; padding: 0 24px; height: 100%; display: flex; align-items: center; flex: none; font-family: var(--f-display); }
+.tk-track { display: inline-flex; animation: tk 70s linear infinite; padding-left: 40px; }
+.tk-track > span { display: inline-flex; gap: 40px; align-items: center; padding-right: 40px; }
+.tk-sep { opacity: .55; }
+@keyframes tk { to { transform: translateX(-50%); } }
+
+/* ---------- TV ---------- */
+.tv { width: 1920px; height: 1080px; padding: 36px 40px 0; display: flex; flex-direction: column; gap: 20px; }
+.tv > *:not(.pat):not(.ov) { position: relative; }
+.tv-head { height: 110px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.brand { display: flex; align-items: center; gap: 26px; min-width: 0; }
+.logo { width: 86px; height: 86px; flex: none; color: var(--next-bg); }
+.m-name { font-family: var(--f-display); font-size: 62px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.m-place { font-size: 23px; color: var(--muted); margin-top: 6px; }
+.tv-clock { display: flex; align-items: center; gap: 28px; }
+.tv-dates { text-align: right; font-size: 22px; line-height: 1.35; }
+.tv-dates span { display: block; }
+.tv-dates span + span { color: var(--muted); }
+.tv-time { font-family: var(--f-display); font-size: 92px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.tv-time small { font-size: 38px; color: var(--muted); margin-left: 4px; font-weight: 600; }
+.tv-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(6, 1fr); gap: 16px; }
+.t-hero { grid-column: 1 / 7; grid-row: 1 / 4; border-radius: var(--r-hero); padding: 26px 34px 26px; display: flex; flex-direction: column; }
+.t-hero .arcwrap { flex: 1; min-height: 0; position: relative; margin: 0 -10px; }
+.t-hero .phase { position: absolute; left: 10px; top: 0; }
+.pill { display: inline-block; background: var(--next-bg); color: var(--next-fg); font-weight: 700; border-radius: 999px; }
+.t-hero .pill { font-size: 24px; padding: 8px 20px; }
+.t-hero .row { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; }
+.t-hero .nm { font-family: var(--f-display); font-size: 104px; font-weight: 800; line-height: .95; letter-spacing: -0.035em; }
+.t-hero .cd { font-family: var(--f-display); font-size: 100px; font-weight: 700; line-height: .95; letter-spacing: -0.03em; }
+.t-hero .meta { display: flex; gap: 32px; font-size: 24px; color: var(--muted); margin-top: 10px; }
+.t-hero .meta b { color: var(--text); font-weight: 700; }
+.t-photo { grid-column: 7 / 10; grid-row: 1 / 4; }
+.t-photo figcaption { padding: 70px 24px 18px; }
+.t-photo figcaption b { font-size: 25px; font-family: var(--f-display); }
+.t-photo figcaption span { font-size: 19px; }
+.t-photo figcaption small { font-size: 14px; margin-top: 4px; }
+.t-verse { grid-column: 10 / 13; grid-row: 1 / 4; background: var(--verse-bg); color: var(--verse-fg); border-color: transparent; padding: 28px 30px; }
+.t-verse [data-ri] { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+.t-verse .ar { font-size: 46px; line-height: 1.6; }
+.t-verse .tr { font-size: 24px; line-height: 1.35; font-weight: 500; }
+.t-verse .ref { font-size: 19px; color: var(--verse-accent); font-weight: 700; }
+.t-verse .lbl { font-size: 18px; color: var(--verse-accent); font-weight: 600; }
+.t-times { grid-column: 1 / 7; grid-row: 4 / 6; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 10px; }
+.pt { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: calc(var(--r) - 6px); gap: 2px; }
+.pt .n { font-size: 27px; font-weight: 600; }
+.pt .t { font-family: var(--f-display); font-size: 52px; font-weight: 700; line-height: 1.05; letter-spacing: -0.03em; }
+.pt .i { font-size: 19px; color: var(--muted); }
+.pt.is-past { opacity: .5; }
+.pt.is-next { background: var(--next-bg); color: var(--next-fg); }
+.pt.is-next .i { color: inherit; opacity: .8; }
+.pt[data-p="terbit"] .t { font-weight: 500; }
+.t-ann { grid-column: 1 / 7; grid-row: 6 / 7; background: var(--agenda-bg); color: var(--agenda-fg); padding: 0 32px; display: flex; align-items: center; gap: 24px; }
+.t-ann .pat { color: var(--agenda-accent); }
+.t-ann .lbl { position: relative; font-family: var(--f-display); font-weight: 800; font-size: 22px; color: var(--agenda-accent); flex: none; }
+.t-ann [data-ri] { position: relative; font-size: 25px; font-weight: 600; line-height: 1.25; }
+.t-sermon { grid-column: 7 / 10; grid-row: 4 / 7; background: var(--sermon-bg); color: var(--sermon-fg); border-color: transparent; padding: 28px 30px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.t-sermon .lbl { font-family: var(--f-display); font-size: 23px; font-weight: 700; color: var(--sermon-accent); }
+.t-sermon .when { font-size: 20px; opacity: .85; }
+.t-sermon .ttl { font-family: var(--f-display); font-size: 36px; font-weight: 700; line-height: 1.12; letter-spacing: -0.01em; margin: 6px 0; }
+.t-sermon .who { font-size: 19px; opacity: .88; line-height: 1.45; }
+.t-agenda { grid-column: 10 / 13; grid-row: 4 / 7; background: var(--agenda-bg); color: var(--agenda-fg); padding: 24px 26px; display: flex; flex-direction: column; gap: 14px; }
+.t-agenda .lbl { font-family: var(--f-display); font-size: 23px; font-weight: 700; color: var(--agenda-accent); }
+.ag { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; }
+.ag .d { border: 1px solid var(--tile-border); border-radius: 12px; padding: 7px 6px; text-align: center; font-size: 16px; font-weight: 600; line-height: 1.2; }
+.ag .x { font-size: 21px; font-weight: 600; line-height: 1.2; }
+.ag .x small { display: block; font-size: 16px; font-weight: 400; opacity: .75; margin-top: 2px; }
+.tv .ticker { height: 60px; margin: 0 -40px; font-size: 24px; flex: none; }
+.ov { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 22px; z-index: 5; background: var(--sky); color: var(--text); }
+.ov > :not(.pat) { position: relative; }
+.ov svg.ic { width: 120px; height: 120px; margin: 0 auto; }
+.ov-t { font-family: var(--f-display); font-size: 68px; font-weight: 800; letter-spacing: -0.02em; }
+.ov-s { font-size: 34px; color: var(--muted); }
+
+/* ---------- Phone ---------- */
+.ph { width: 390px; height: 844px; display: flex; flex-direction: column; font-size: 15px; line-height: 1.4; }
+.ph > *:not(.pat) { position: relative; }
+.ph-status { height: 48px; flex: none; padding: 14px 30px 0; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; }
+.ph-status .net { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+.ph-status svg { width: 16px; height: 16px; }
+.ph-scroll { flex: 1; overflow-y: auto; scrollbar-width: none; padding-bottom: 14px; }
+.ph-scroll::-webkit-scrollbar { display: none; }
+.ph-head { display: flex; align-items: center; gap: 12px; padding: 6px 18px 12px; }
+.ph-head .logo { width: 40px; height: 40px; }
+.ph-head .m-name { font-size: 25px; }
+.ph-head .m-place { font-size: 12.5px; margin-top: 2px; }
+.ph-hero { margin: 0 14px; padding: 14px 18px 16px; border-radius: var(--r-hero); }
+.ph-hero .arcbox { height: 96px; margin: 6px -8px 2px; }
+.ph-hero .pill { font-size: 12px; padding: 4px 11px; }
+.ph-hero .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.ph-hero .nm { font-family: var(--f-display); font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.ph-hero .cd { font-family: var(--f-display); font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.ph-hero .meta { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.ph-hero .meta b { color: var(--text); }
+.ph-hero .dates { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); }
+.ph-times { list-style: none; margin: 10px 14px 0; padding: 6px; display: grid; grid-template-columns: repeat(6, 1fr); text-align: center; }
+.ph-times li { display: flex; flex-direction: column; padding: 6px 0; border-radius: calc(var(--r) - 8px); }
+.ph-times .n { font-size: 10.5px; }
+.ph-times .t { font-size: 15px; font-weight: 700; font-family: var(--f-display); }
+.ph-times li.is-past { opacity: .5; }
+.ph-times li.is-next { background: var(--next-bg); color: var(--next-fg); opacity: 1; }
+.ph-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 14px; }
+.bt { border: 1px solid var(--tile-border); font: inherit; color: var(--text); background: var(--tile); text-align: left; padding: 14px; border-radius: var(--r); display: flex; flex-direction: column; gap: 3px; min-height: 92px; cursor: pointer; position: relative; overflow: hidden; }
+.bt svg.ic { width: 24px; height: 24px; margin-bottom: auto; }
+.bt b { font-size: 16px; font-family: var(--f-display); }
+.bt span { font-size: 12.5px; opacity: .85; }
+.bt-quran { grid-row: span 2; background: var(--verse-bg); color: var(--verse-fg); border-color: transparent; }
+.bt-kajian { background: var(--sermon-bg); color: var(--sermon-fg); border-color: transparent; }
+.bt-photo { grid-column: span 2; min-height: 170px; padding: 0; }
+.bt-photo figcaption { padding: 40px 14px 12px; }
+.bt-photo figcaption b { font-size: 15px; }
+.bt-photo figcaption span { font-size: 12px; }
+.bt-photo figcaption small { font-size: 10px; }
+.bt-photo .tag { position: absolute; top: 10px; left: 10px; z-index: 2; background: rgba(0,0,0,.45); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.bt-video { grid-column: span 2; min-height: 76px; flex-direction: row; align-items: center; gap: 12px; }
+.bt-video .play { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--next-bg); color: var(--next-fg); }
+.bt-video .play svg { width: 16px; height: 16px; }
+.bt-video div { display: flex; flex-direction: column; }
+.ph-card { margin: 10px 14px; padding: 16px 18px; border-radius: var(--r); position: relative; overflow: hidden; }
+.ph-card > :not(.pat) { position: relative; }
+.ph-card h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; font-family: var(--f-display); }
+.ph-card .ar { font-size: 26px; line-height: 1.75; }
+.ph-card .tr { font-size: 14.5px; }
+.ph-card .ref { font-size: 12px; opacity: .8; margin-top: 3px; }
+.c-verse { background: var(--verse-bg); color: var(--verse-fg); }
+.c-verse h4, .c-verse .ref { color: var(--verse-accent); opacity: 1; }
+.c-sermon { background: var(--sermon-bg); color: var(--sermon-fg); }
+.c-sermon h4 { color: var(--sermon-accent); }
+.c-agenda { background: var(--agenda-bg); color: var(--agenda-fg); }
+.c-agenda h4 { color: var(--agenda-accent); }
+.c-agenda .pat { color: var(--agenda-accent); }
+.ph-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--tile-border); }
+.ph-row:first-of-type { border-top: 0; }
+.ph-row small { display: block; opacity: .75; font-size: 12px; }
+.ph-row .when { font-size: 12px; text-align: right; flex: none; opacity: .85; }
+.ph-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 10px 24px; background: var(--ticker-bg); color: var(--ticker-fg); }
+.ph-tabs button { border: 0; background: transparent; font: inherit; color: inherit; font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; opacity: .62; cursor: pointer; border-radius: 12px; }
+.ph-tabs button[aria-current="true"] { opacity: 1; font-weight: 700; color: var(--chip-bg); }
+.ph-tabs svg { width: 22px; height: 22px; }
+.ph-bar { display: flex; align-items: center; gap: 8px; padding: 2px 14px 10px; }
+.ph-bar button { border: 0; background: transparent; color: inherit; padding: 6px; cursor: pointer; display: grid; }
+.ph-bar svg { width: 22px; height: 22px; }
+.ph-bar h3 { margin: 0; font-size: 19px; font-family: var(--f-display); }
+.q-head { text-align: center; padding: 6px 20px 16px; }
+.q-head .ar { font-size: 34px; text-align: center; }
+.q-head small { display: block; font-size: 12.5px; color: var(--muted); }
+.q-play, .au .pb { border: 0; font: inherit; cursor: pointer; background: var(--next-bg); color: var(--next-fg); }
+.q-play { margin: 10px auto 0; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px; }
+.q-play svg { width: 14px; height: 14px; }
+.q-list { margin: 0 14px; padding: 4px 16px; }
+.q-v { padding: 14px 0; border-top: 1px solid var(--tile-border); }
+.q-v:first-child { border-top: 0; }
+.q-v .ar { font-size: 27px; line-height: 1.85; }
+.q-v .ar i { font-style: normal; font-size: 18px; opacity: .7; margin-right: 6px; }
+.q-v .tr { font-size: 14px; margin-top: 4px; }
+.q-v .tr b { opacity: .6; margin-right: 6px; }
+.au { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--tile-border); }
+.au:first-of-type { border-top: 0; }
+.au .pb { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; }
+.au .pb svg { width: 15px; height: 15px; }
+.au div { flex: 1; min-width: 0; }
+.au small { display: block; font-size: 12px; opacity: .75; }
+.au .d { font-size: 12px; opacity: .75; font-variant-numeric: tabular-nums; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Langit Nusantara</h1>
+    <p class="intro">Direction A's moving sky combined with direction C's colour-coded tiles, plus a mosque name heading, a light Islamic star pattern and real mosque photos. Every colour, font and pattern comes from a theme file, so the look can be swapped without touching the layout. The clock and countdowns run live; drag the time slider to watch the screen change through the day.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Preview controls">
+    <div class="seg" role="group" aria-label="Theme" id="themeSeg"></div>
+    <div class="seg" role="group" aria-label="Language on screen">
+      <button type="button" id="langId" data-lang="id" aria-pressed="true">Bahasa Indonesia</button>
+      <button type="button" id="langEn" data-lang="en" aria-pressed="false">English</button>
+    </div>
+    <div class="timectl">
+      <label for="scrub">Time of day</label>
+      <input type="range" id="scrub" min="0" max="1439" step="1">
+      <output id="scrubOut" for="scrub">--:--</output>
+      <button type="button" class="ctl" id="live">Back to live time</button>
+    </div>
+  </div>
+
+  <section class="stage" aria-label="Preview">
+    <div>
+      <p class="device-label">TV in the prayer hall, 1920 × 1080</p>
+      <div class="tv-frame"><div class="tv-screen" id="tvScreen"><div class="scaled" id="tv"></div></div></div>
+    </div>
+    <div class="ph-col">
+      <p class="device-label">Worshipper's phone on the mosque Wi-Fi</p>
+      <div class="ph-frame"><div class="ph-screen" id="phScreen"><div class="scaled" id="phone"></div></div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>What came from A and C</h2>
+    <p class="lead">The sky tells the time of day; the colours tell people where to look.</p>
+    <div class="cols">
+      <div>
+        <h3>From A · Langit</h3>
+        <ul>
+          <li>The sun moving along an arc, with each prayer as a point on it.</li>
+          <li>Background colours that follow the prayer periods, from deep blue before Subuh to rose at Maghrib.</li>
+          <li>Plus Jakarta Sans for running text.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>From C · Nusantara</h3>
+        <ul>
+          <li>A fixed colour for each kind of content: turmeric for the next prayer, soga brown for the sermon, chalk white for the verse.</li>
+          <li>Heavy Bricolage Grotesque numbers that read from the back row.</li>
+          <li>The agenda tile and the news ticker.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>New in this round</h3>
+        <ul>
+          <li>The mosque name as the screen's heading, with a space for the mosque's own logo. The eight-point star stands in until a logo is uploaded.</li>
+          <li>A star-and-cross pattern drawn in thin lines at low strength across the background, and a little stronger behind announcements.</li>
+          <li>Real photos from Wikimedia Commons, each credited on screen as its licence requires.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="themesH">
+    <h2 id="themesH">Themes</h2>
+    <p class="lead">A theme is one small file. Layout and content stay the same; the theme decides how they look.</p>
+    <div class="themes" id="themeCards"></div>
+    <h3>How themes work</h3>
+    <ul>
+      <li>Each theme file holds the background colours for each of the six prayer periods, a colour for each kind of content, three fonts (headings and numbers, text, Arabic), corner roundness and the background pattern.</li>
+      <li>Platform admins add or replace themes in the online dashboard. Devices download them in the next sync like any other content, so nothing on the Raspberry Pi needs updating.</li>
+      <li>Each mosque picks its theme. A theme can also be scheduled: Ramadan can switch on from 1 Ramadan and back off on 1 Syawal by itself.</li>
+      <li>The dashboard checks contrast before a theme is accepted, so a new theme cannot make prayer times hard to read.</li>
+      <li>The mosque's logo and photos belong to the mosque's content, so they stay the same when the theme changes.</li>
+    </ul>
+    <details>
+      <summary id="jsonSummary">Theme file</summary>
+      <div class="codebox"><button type="button" class="ctl copy" id="copyJson">Copy</button><pre><code id="json"></code></pre></div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="credH">
+    <h2 id="credH">Photo credits</h2>
+    <p class="lead">From Wikimedia Commons. CC BY-SA photos can be used freely, including in a commercial product, as long as the photographer and licence are credited.</p>
+    <ul class="credits" id="credits"></ul>
+  </section>
+
+  <footer class="foot">
+    <p>Sample content. Prayer times are for Jakarta on 22 November 2026 using the Kemenag method; the real device calculates them for each mosque's location. Masjid Al-Ikhlas and the speakers are fictional.</p>
+    <p>No blur effects; the only motion is the ticker and a slow photo cross-fade, both turned off for viewers who prefer reduced motion. Prayer times stay at least 52 px tall on a 1080p TV, and the next-prayer countdown is 100 px.</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // ================= THEMES (each one is a self-contained file) =================
+  const THEMES = [
+    {
+      id: 'langit-nusantara', name: 'Langit Nusantara', note: 'Default. Sky that follows the day, batik colours for content.',
+      fonts: { display: "'Bricolage Grotesque', system-ui, sans-serif", body: "'Plus Jakarta Sans', system-ui, sans-serif", arabic: "'Noto Naskh Arabic', 'Amiri', serif" },
+      sky: {
+        subuh:   { gradient: ['#1A2152', '#4B4A8A', '#C98C93'], text: '#FFFFFF', muted: 'rgba(255,255,255,.74)', tile: 'rgba(8,12,44,.30)', tileBorder: 'rgba(255,255,255,.14)' },
+        pagi:    { gradient: ['#2B5FA8', '#5F9BD3', '#A9D2EC'], text: '#FFFFFF', muted: 'rgba(255,255,255,.80)', tile: 'rgba(8,30,72,.34)', tileBorder: 'rgba(255,255,255,.16)' },
+        siang:   { gradient: ['#1C5AA2', '#3A86CB', '#8FC2E6'], text: '#FFFFFF', muted: 'rgba(255,255,255,.80)', tile: 'rgba(8,30,72,.34)', tileBorder: 'rgba(255,255,255,.16)' },
+        ashar:   { gradient: ['#2C5785', '#75899B', '#D9A660'], text: '#FFFFFF', muted: 'rgba(255,255,255,.80)', tile: 'rgba(24,22,40,.34)', tileBorder: 'rgba(255,255,255,.16)' },
+        maghrib: { gradient: ['#281A47', '#833A64', '#E08C52'], text: '#FFFFFF', muted: 'rgba(255,255,255,.78)', tile: 'rgba(30,10,36,.32)', tileBorder: 'rgba(255,255,255,.15)' },
+        isya:    { gradient: ['#0A1128', '#15204A', '#25366A'], text: '#FFFFFF', muted: 'rgba(255,255,255,.72)', tile: 'rgba(255,255,255,.06)', tileBorder: 'rgba(255,255,255,.12)' },
+      },
+      roles: {
+        next:   { bg: '#E8A93A', fg: '#0F1838' },
+        verse:  { bg: '#F4F3EF', fg: '#0F1838', accent: '#7E4520' },
+        sermon: { bg: '#7E4520', fg: '#F4F3EF', accent: '#F6CF86' },
+        agenda: { bg: 'rgba(15,24,56,.62)', fg: '#F4F3EF', accent: '#E8A93A' },
+        ticker: { bg: 'rgba(8,14,40,.62)', fg: '#F4F3EF', chipBg: '#E8A93A', chipFg: '#0F1838' },
+      },
+      pattern: { kind: 'star8', size: 132, opacity: 0.1 },
+      shape: { radius: 24, heroRadius: 36 },
+      sun: { day: '#FFE7A3', night: '#E6EBF7' },
+    },
+    {
+      id: 'teduh', name: 'Teduh', note: 'Quiet limewash, teak and brass. Turns dark after Maghrib.',
+      fonts: { display: "'Marcellus', serif", body: "'Figtree', system-ui, sans-serif", arabic: "'Amiri', serif" },
+      sky: {
+        subuh:   { gradient: ['#C9CFDA', '#DCDDE3', '#EADBD3'], text: '#1D2A36', muted: 'rgba(29,42,54,.70)', tile: 'rgba(255,255,255,.55)', tileBorder: 'rgba(29,42,54,.10)' },
+        pagi:    { gradient: ['#DCE5EB', '#E8ECEA', '#F1F1EA'], text: '#1D2A36', muted: 'rgba(29,42,54,.70)', tile: 'rgba(255,255,255,.60)', tileBorder: 'rgba(29,42,54,.10)' },
+        siang:   { gradient: ['#E1E8EA', '#ECEEE8', '#F3F2EC'], text: '#1D2A36', muted: 'rgba(29,42,54,.70)', tile: 'rgba(255,255,255,.62)', tileBorder: 'rgba(29,42,54,.10)' },
+        ashar:   { gradient: ['#E4E2DA', '#ECE5D7', '#EFDFC6'], text: '#1D2A36', muted: 'rgba(29,42,54,.70)', tile: 'rgba(255,255,255,.55)', tileBorder: 'rgba(29,42,54,.12)' },
+        maghrib: { gradient: ['#272836', '#3D3340', '#5E4A44'], text: '#F1F0EA', muted: 'rgba(241,240,234,.72)', tile: 'rgba(255,255,255,.07)', tileBorder: 'rgba(241,240,234,.14)' },
+        isya:    { gradient: ['#121922', '#1A2530', '#22313F'], text: '#F1F0EA', muted: 'rgba(241,240,234,.70)', tile: 'rgba(255,255,255,.06)', tileBorder: 'rgba(241,240,234,.12)' },
+      },
+      roles: {
+        next:   { bg: '#A77B2F', fg: '#FFFFFF' },
+        verse:  { bg: '#F7F8F4', fg: '#1D2A36', accent: '#5B3A23' },
+        sermon: { bg: '#5B3A23', fg: '#F4EEE6', accent: '#D7AE62' },
+        agenda: { bg: '#1D2A36', fg: '#F1F0EA', accent: '#D7AE62' },
+        ticker: { bg: '#1D2A36', fg: '#F1F0EA', chipBg: '#D7AE62', chipFg: '#1D2A36' },
+      },
+      pattern: { kind: 'hex6', size: 96, opacity: 0.06 },
+      shape: { radius: 8, heroRadius: 8 },
+      sun: { day: '#C9954A', night: '#E6E4DA' },
+    },
+    {
+      id: 'ramadan', name: 'Ramadan', note: 'Seasonal. Night and lantern gold, scheduled for the fasting month.',
+      fonts: { display: "'Bricolage Grotesque', system-ui, sans-serif", body: "'Plus Jakarta Sans', system-ui, sans-serif", arabic: "'Amiri', serif" },
+      sky: {
+        subuh:   { gradient: ['#160C2E', '#2E1A4F', '#5A3768'], text: '#FFF8EC', muted: 'rgba(255,248,236,.74)', tile: 'rgba(255,255,255,.06)', tileBorder: 'rgba(242,193,78,.20)' },
+        pagi:    { gradient: ['#25174A', '#3E2A66', '#6B4B7E'], text: '#FFF8EC', muted: 'rgba(255,248,236,.76)', tile: 'rgba(255,255,255,.07)', tileBorder: 'rgba(242,193,78,.20)' },
+        siang:   { gradient: ['#2A1C52', '#45306E', '#71528A'], text: '#FFF8EC', muted: 'rgba(255,248,236,.76)', tile: 'rgba(255,255,255,.07)', tileBorder: 'rgba(242,193,78,.20)' },
+        ashar:   { gradient: ['#2A1C52', '#5A3768', '#9A5F62'], text: '#FFF8EC', muted: 'rgba(255,248,236,.76)', tile: 'rgba(20,8,36,.24)', tileBorder: 'rgba(242,193,78,.22)' },
+        maghrib: { gradient: ['#2B1238', '#7A2E52', '#D98A4E'], text: '#FFF8EC', muted: 'rgba(255,248,236,.78)', tile: 'rgba(30,8,30,.28)', tileBorder: 'rgba(242,193,78,.24)' },
+        isya:    { gradient: ['#0E0820', '#1C1038', '#2E1A4F'], text: '#FFF8EC', muted: 'rgba(255,248,236,.72)', tile: 'rgba(255,255,255,.05)', tileBorder: 'rgba(242,193,78,.18)' },
+      },
+      roles: {
+        next:   { bg: '#F2C14E', fg: '#2A1238' },
+        verse:  { bg: '#FBF3E4', fg: '#2A1238', accent: '#9C3D54' },
+        sermon: { bg: '#5B2A5E', fg: '#FBF3E4', accent: '#F2C14E' },
+        agenda: { bg: 'rgba(14,6,30,.60)', fg: '#FBF3E4', accent: '#F2C14E' },
+        ticker: { bg: 'rgba(14,6,30,.70)', fg: '#FBF3E4', chipBg: '#F2C14E', chipFg: '#2A1238' },
+      },
+      pattern: { kind: 'star8', size: 168, opacity: 0.09 },
+      shape: { radius: 28, heroRadius: 40 },
+      sun: { day: '#F2C14E', night: '#FFF1C9' },
+    },
+  ];
+
+  // ================= CONTENT (managed per mosque in the dashboard) =================
+  const P = [
+    { k: 'subuh', t: '04:01', iq: 10 }, { k: 'terbit', t: '05:19', iq: 0 }, { k: 'dzuhur', t: '11:39', iq: 10 },
+    { k: 'ashar', t: '15:02', iq: 10 }, { k: 'maghrib', t: '17:54', iq: 5 }, { k: 'isya', t: '19:07', iq: 10 },
+  ];
+  const MOSQUE = { name: 'Masjid Al-Ikhlas', place: 'Kebayoran Baru, Jakarta Selatan' };
+  const T = {
+    id: {
+      p: { subuh: 'Subuh', terbit: 'Terbit', dzuhur: 'Dzuhur', ashar: 'Ashar', maghrib: 'Maghrib', isya: 'Isya' },
+      next: 'Sholat berikutnya', untilIq: 'Menuju iqamah', adhan: 'Adzan', iqamah: 'Iqamah',
+      prayerNow: 'Sholat berjamaah sedang berlangsung', silence: 'Mohon nonaktifkan ponsel Anda',
+      friday: 'Khutbah Jumat', fridayWhen: 'Jumat, 27 November, 12:00', khatib: 'Khatib', imam: 'Imam',
+      kajian: 'Kajian pekan ini', agenda: 'Agenda masjid', news: 'Berita', ann: 'Pengumuman', verse: 'Ayat hari ini', hadith: 'Hadits hari ini',
+      home: 'Beranda', quran: "Al-Qur'an", classes: 'Kajian', audio: 'Audio', video: 'Video', gallery: 'Masjid di dunia',
+      cont: 'Lanjutkan: Al-Kahf, ayat 10', nKajian: '3 kajian pekan ini', latest: 'Khutbah terbaru', play: 'Putar murottal', pause: 'Jeda murottal',
+      ayat: '7 ayat', makkiyah: 'Makkiyah', recordings: 'Rekaman kajian & khutbah', wifi: 'Wi-Fi Masjid', back: 'Kembali', photo: 'Foto',
+    },
+    en: {
+      p: { subuh: 'Fajr', terbit: 'Sunrise', dzuhur: 'Dhuhr', ashar: 'Asr', maghrib: 'Maghrib', isya: 'Isha' },
+      next: 'Next prayer', untilIq: 'Until iqamah', adhan: 'Adhan', iqamah: 'Iqamah',
+      prayerNow: 'Congregational prayer in progress', silence: 'Please silence your phone',
+      friday: 'Friday sermon', fridayWhen: 'Friday 27 November, 12:00', khatib: 'Khatib', imam: 'Imam',
+      kajian: 'Classes this week', agenda: 'Mosque events', news: 'News', ann: 'Announcement', verse: 'Verse of the day', hadith: 'Hadith of the day',
+      home: 'Home', quran: 'Quran', classes: 'Classes', audio: 'Audio', video: 'Video', gallery: 'Mosques of the world',
+      cont: 'Continue: Al-Kahf, verse 10', nKajian: '3 classes this week', latest: 'Latest sermon', play: 'Play recitation', pause: 'Pause recitation',
+      ayat: '7 verses', makkiyah: 'Meccan', recordings: 'Class and sermon recordings', wifi: 'Mosque Wi-Fi', back: 'Back', photo: 'Photo',
+    },
+  };
+  const VERSES = [
+    { ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', id: 'Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.', en: 'Truly, it is in the remembrance of Allah that hearts find rest.', ref: { id: "QS. Ar-Ra'd 13:28", en: "Ar-Ra'd 13:28" }, kind: 'verse' },
+    { ar: 'خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ', id: 'Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lain.', en: 'The best of people are those who bring the most benefit to others.', ref: { id: 'HR. Ahmad dan Ath-Thabarani', en: 'Ahmad and at-Tabarani' }, kind: 'hadith' },
+  ];
+  const KHUTBAH = { title: { id: 'Menjaga lisan di era media sosial', en: 'Guarding the tongue in the age of social media' }, khatib: 'Ust. Ahmad Fauzi, Lc.', imam: 'Ust. Rizky Hidayat' };
+  const KAJIAN = [
+    { day: { id: 'Senin', en: 'Monday' }, when: { id: "Ba'da Maghrib", en: 'After Maghrib' }, title: { id: "Tafsir Juz 'Amma", en: "Tafsir of Juz 'Amma" }, who: 'Ust. Hanif Mubarok' },
+    { day: { id: 'Rabu', en: 'Wednesday' }, when: { id: "Ba'da Isya", en: 'After Isha' }, title: { id: 'Fiqih jual beli online', en: 'Fiqh of buying and selling online' }, who: 'Ust. Ahmad Fauzi, Lc.' },
+    { day: { id: 'Sabtu', en: 'Saturday' }, when: { id: "Ba'da Subuh", en: 'After Fajr' }, title: { id: 'Membangun keluarga sakinah', en: 'Building a peaceful family' }, who: 'Ustadzah Nurul Aini' },
+  ];
+  const EVENTS = [
+    { d: { id: 'Ahad\n6 Des', en: 'Sun\n6 Dec' }, t: '08:00', title: { id: 'Santunan anak yatim', en: 'Gathering for orphans' }, place: { id: 'Aula lantai 2', en: '2nd floor hall' } },
+    { d: { id: 'Sabtu\n12 Des', en: 'Sat\n12 Dec' }, t: '07:00', title: { id: 'Bazar UMKM jamaah', en: 'Community market' }, place: { id: 'Halaman masjid', en: 'Mosque courtyard' } },
+    { d: { id: '21–23\nDes', en: '21–23\nDec' }, t: '', title: { id: 'Pesantren kilat remaja', en: 'Youth Islamic camp' }, place: { id: 'Daftar di sekretariat', en: 'Register at the office' } },
+  ];
+  const ANN = [
+    { id: 'Mohon nonaktifkan nada dering ponsel selama berada di ruang sholat.', en: 'Please switch your phone to silent inside the prayer hall.' },
+    { id: 'Tempat wudhu wanita direnovasi hingga 5 Desember. Silakan gunakan area lantai 2.', en: "The women's ablution area is under renovation until 5 December. Please use the 2nd floor." },
+  ];
+  const NEWS = [
+    { id: 'Contoh berita: Masjid-masjid di Jakarta memperluas program kajian untuk remaja', en: 'Sample news: Jakarta mosques expand study programmes for teenagers' },
+    { id: 'Pendaftaran kelas tahsin dewasa dibuka hingga 30 November', en: 'Registration for adult Quran recitation classes is open until 30 November' },
+    { id: 'Perpustakaan anak masjid kini buka setiap Sabtu dan Ahad', en: "The mosque's children's library now opens every Saturday and Sunday" },
+  ];
+  const AUDIO = [
+    { title: { id: 'Khutbah: Menjaga lisan', en: 'Sermon: Guarding the tongue' }, who: 'Ust. Ahmad Fauzi, Lc.', d: '24:10' },
+    { title: { id: "Tafsir Juz 'Amma #12: An-Naba'", en: "Tafsir of Juz 'Amma #12: An-Naba'" }, who: 'Ust. Hanif Mubarok', d: '48:32' },
+    { title: { id: 'Murottal Surah Al-Mulk', en: 'Recitation of Surah Al-Mulk' }, who: { id: 'Imam masjid', en: 'Mosque imam' }, d: '09:45' },
+  ];
+  const VIDEO = { title: { id: 'Adab di dalam masjid', en: 'Etiquette inside the mosque' }, d: '2:14' };
+  const PHOTOS = [
+    { src: '../../photos/baiturrahman.jpg', name: 'Masjid Raya Baiturrahman', place: { id: 'Banda Aceh', en: 'Banda Aceh' }, by: 'ROFIQOHHASAN', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Masjid_Baiturrahman_Aceh.jpg' },
+    { src: '../../photos/istiqlal.jpg', name: 'Masjid Istiqlal', place: { id: 'Jakarta', en: 'Jakarta' }, by: 'P. Hughes', lic: 'CC BY 4.0', licUrl: 'https://creativecommons.org/licenses/by/4.0', page: 'https://commons.wikimedia.org/wiki/File:Jakarta_-_Istiqlal_Mosque,_interior.jpg' },
+    { src: '../../photos/raya-sumbar.jpg', name: 'Masjid Raya Sumatera Barat', place: { id: 'Padang', en: 'Padang' }, by: 'Undeka 11', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Sheikh_Ahmad_Khatib_Al-Minangkabawi_Grand_Mosque_Padang_Indonesia.jpg' },
+    { src: '../../photos/demak.jpg', name: 'Masjid Agung Demak', place: { id: 'Demak, Jawa Tengah', en: 'Demak, Central Java' }, by: 'Hastosuprayogo', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Masjid_Agung_Demak.jpg' },
+    { src: '../../photos/sultan-ahmed.jpg', name: 'Masjid Sultan Ahmed', place: { id: 'Istanbul, Turki', en: 'Istanbul, Türkiye' }, by: 'kallerna', lic: 'CC BY-SA 4.0', licUrl: 'https://creativecommons.org/licenses/by-sa/4.0', page: 'https://commons.wikimedia.org/wiki/File:Sultan_Ahmed_Mosque_2022_2.jpg' },
+  ];
+  const FATIHAH = [
+    ['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', 'Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.', 'In the name of Allah, the Most Compassionate, the Most Merciful.'],
+    ['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', 'Segala puji bagi Allah, Tuhan seluruh alam.', 'All praise is for Allah, Lord of all worlds.'],
+    ['الرَّحْمَٰنِ الرَّحِيمِ', 'Yang Maha Pengasih, Maha Penyayang.', 'The Most Compassionate, the Most Merciful.'],
+    ['مَالِكِ يَوْمِ الدِّينِ', 'Pemilik hari pembalasan.', 'Master of the Day of Judgement.'],
+    ['إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', 'Hanya kepada-Mu kami menyembah dan hanya kepada-Mu kami memohon pertolongan.', 'You alone we worship, and You alone we ask for help.'],
+    ['اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', 'Tunjukilah kami jalan yang lurus,', 'Guide us along the straight path,'],
+    ['صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', 'yaitu jalan orang-orang yang telah Engkau beri nikmat, bukan jalan mereka yang dimurkai dan bukan pula jalan mereka yang sesat.', 'the path of those You have blessed, not of those who earned Your anger, nor of those who went astray.'],
+  ];
+
+  // ================= Helpers =================
+  const toMin = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const fmt = m => { m = ((Math.floor(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const iqT = p => fmt(toMin(p.t) + p.iq);
+  const AR_NUM = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const state = { theme: 'langit-nusantara', lang: 'id', view: 'home', scrub: null, scrubAt: 0, playing: null, photo: 0, rot: 0 };
+  try { const s = JSON.parse(localStorage.getItem('ln') || '{}'); if (THEMES.some(t => t.id === s.theme)) state.theme = s.theme; if (s.lang) state.lang = s.lang; } catch (e) {}
+  const save = () => { try { localStorage.setItem('ln', JSON.stringify({ theme: state.theme, lang: state.lang })); } catch (e) {} };
+  const TH = () => THEMES.find(t => t.id === state.theme);
+  const L = o => (o && typeof o === 'object') ? o[state.lang] : o;
+  const X = () => T[state.lang];
+
+  function now() {
+    if (state.scrub == null) return new Date();
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    return new Date(d.getTime() + state.scrub * 60000 + (Date.now() - state.scrubAt));
+  }
+  function status(d) {
+    const m = d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60;
+    const pr = P.filter(p => p.iq);
+    let praying = null;
+    for (const p of pr) {
+      const a = toMin(p.t);
+      if (m >= a && m < a + p.iq) return { mode: 'iqamah', p, target: a + p.iq, m, praying };
+      if (m >= a + p.iq && m < a + p.iq + 8) praying = p;
+    }
+    let p = pr.find(x => toMin(x.t) > m), target;
+    if (p) target = toMin(p.t); else { p = pr[0]; target = toMin(p.t) + 1440; }
+    return { mode: 'next', p, target, m, praying };
+  }
+  function period(m) {
+    const [s, sr, dz, as, mg, is] = P.map(p => toMin(p.t));
+    if (m < s || m >= is) return 'isya';
+    if (m < sr) return 'subuh';
+    if (m < dz) return 'pagi';
+    if (m < as) return 'siang';
+    if (m < mg) return 'ashar';
+    return 'maghrib';
+  }
+
+  // ================= Theme → CSS variables =================
+  function themeVars(th, per) {
+    const s = th.sky[per], r = th.roles;
+    return {
+      '--sky': `linear-gradient(180deg, ${s.gradient[0]} 0%, ${s.gradient[1]} 55%, ${s.gradient[2]} 100%)`,
+      '--text': s.text, '--muted': s.muted, '--tile': s.tile, '--tile-border': s.tileBorder,
+      '--next-bg': r.next.bg, '--next-fg': r.next.fg,
+      '--verse-bg': r.verse.bg, '--verse-fg': r.verse.fg, '--verse-accent': r.verse.accent,
+      '--sermon-bg': r.sermon.bg, '--sermon-fg': r.sermon.fg, '--sermon-accent': r.sermon.accent,
+      '--agenda-bg': r.agenda.bg, '--agenda-fg': r.agenda.fg, '--agenda-accent': r.agenda.accent,
+      '--ticker-bg': r.ticker.bg, '--ticker-fg': r.ticker.fg, '--chip-bg': r.ticker.chipBg, '--chip-fg': r.ticker.chipFg,
+      '--f-display': th.fonts.display, '--f-body': th.fonts.body, '--f-ar': th.fonts.arabic,
+      '--r': th.shape.radius + 'px', '--r-hero': th.shape.heroRadius + 'px', '--sun': th.sun.day, '--moon': th.sun.night,
+    };
+  }
+  function applyTheme(el, per) { const v = themeVars(TH(), per); for (const k in v) el.style.setProperty(k, v[k]); el.dataset.per = per; }
+
+  // ================= Geometry =================
+  let pid = 0;
+  function starPts(cx, cy, R, ri, n, rot) {
+    const pts = [];
+    for (let k = 0; k < n * 2; k++) { const r = k % 2 ? ri : R, a = (rot + k * 180 / n) * Math.PI / 180; pts.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2)); }
+    return pts.join(' ');
+  }
+  function polyPts(cx, cy, r, n, rot) {
+    const pts = [];
+    for (let k = 0; k < n; k++) { const a = (rot + k * 360 / n) * Math.PI / 180; pts.push((cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2)); }
+    return pts.join(' ');
+  }
+  // Star-and-cross (8-fold) or six-point star lattice, drawn as thin lines in currentColor.
+  function patternSVG(kind, size, opacity, sw = 1.6) {
+    const id = 'pt' + (++pid);
+    let w = size, h = size, body = '';
+    if (kind === 'hex6') {
+      h = size * Math.sqrt(3); const R = size * 0.3, centers = [[0, 0], [w, 0], [w / 2, h / 2], [0, h], [w, h]];
+      body = centers.map(([x, y]) => `<polygon points="${starPts(x, y, R, R / Math.sqrt(3), 6, -90)}"/><polygon points="${polyPts(x, y, R * 1.42, 6, 0)}"/>`).join('');
+    } else {
+      const R = size * 0.35, centers = [[0, 0], [w, 0], [w / 2, h / 2], [0, h], [w, h]];
+      body = centers.map(([x, y]) => `<polygon points="${starPts(x, y, R, R * 0.765, 8, 0)}"/><polygon points="${polyPts(x, y, R * 0.42, 8, 22.5)}"/>`).join('');
+    }
+    return `<svg class="pat" aria-hidden="true"><defs><pattern id="${id}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" patternUnits="userSpaceOnUse"><g fill="none" stroke="currentColor" stroke-width="${sw}">${body}</g></pattern></defs><rect width="100%" height="100%" fill="url(#${id})" opacity="${opacity}"/></svg>`;
+  }
+  const pat = (scale = 1, op = null, sw) => { const p = TH().pattern; return patternSVG(p.kind, p.size * scale, op == null ? p.opacity : op, sw); };
+  const LOGO = `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><polygon points="${starPts(50, 50, 48, 36.7, 8, 0)}" fill="currentColor"/><polygon points="${polyPts(50, 50, 22, 8, 22.5)}" fill="none" stroke="var(--next-fg)" stroke-opacity=".55" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="var(--next-fg)" fill-opacity=".55"/></svg>`;
+
+  const ARC = { x0: 40, x1: 960, base: 285, amp: 250 };
+  const arcPt = f => [ARC.x0 + (ARC.x1 - ARC.x0) * f, ARC.base - ARC.amp * Math.sin(Math.PI * f)];
+  const arcF = m => (m - toMin(P[0].t)) / (toMin(P[5].t) - toMin(P[0].t));
+  function arcSVG() {
+    const pts = []; for (let i = 0; i <= 60; i++) pts.push(arcPt(i / 60).map(v => v.toFixed(1)).join(','));
+    const mk = P.map(p => { const [x, y] = arcPt(arcF(toMin(p.t))); return `<circle class="mk" data-p="${p.k}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9"/>`; }).join('');
+    return `<svg class="arc" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+      <line class="hz" x1="0" y1="${ARC.base}" x2="1000" y2="${ARC.base}"/><polyline class="path" points="${pts.join(' ')}"/>${mk}
+      <g class="sun"><circle class="halo" r="40"/><circle class="halo" r="27"/><circle class="core" r="17"/></g></svg>`;
+  }
+
+  // ================= Pieces =================
+  const ICON = {
+    home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+    book: '<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>',
+    audio: '<path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/>',
+    pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    wifi: '<path d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/>',
+    silent: '<rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 4l16 16"/>',
+    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  };
+  const ic = (k, cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+  const photosHTML = () => `<div class="photos" data-photos>${PHOTOS.map((p, i) => `<figure class="photo ${i === state.photo ? 'on' : ''}" style="margin:0"><img src="${p.src}" alt="${p.name}, ${L(p.place)}" loading="lazy"><figcaption><b>${p.name}</b><span>${L(p.place)}</span><small>${X().photo}: ${p.by}, ${p.lic}</small></figcaption></figure>`).join('')}</div>`;
+  const verseItems = () => VERSES.map((v, i) => `<div data-ri ${i === state.rot % VERSES.length ? '' : 'hidden'}><div class="lbl">${v.kind === 'verse' ? X().verse : X().hadith}</div><div class="ar" lang="ar">${v.ar}</div><div class="tr">${v[state.lang]}</div><div class="ref">${L(v.ref)}</div></div>`).join('');
+  const tickerHTML = () => {
+    const run = NEWS.map(n => `<span>${L(n)}</span><span class="tk-sep" lang="ar">۞</span>`).join('');
+    return `<span class="chip">${X().news}</span><div class="tk-track"><span>${run}</span><span aria-hidden="true">${run}</span></div>`;
+  };
+
+  // ================= TV =================
+  function tv() {
+    const x = X(), N = x.p;
+    const agenda = [...KAJIAN.slice(0, 2).map(k => ({ d: L(k.day) + '\n' + L(k.when), t: L(k.title), s: k.who })), ...EVENTS.slice(0, 2).map(e => ({ d: L(e.d), t: L(e.title), s: (e.t ? e.t + ', ' : '') + L(e.place) }))];
+    return `<div class="tv k">
+      ${pat(1)}
+      <header class="tv-head">
+        <div class="brand">${LOGO}<div><div class="m-name">${MOSQUE.name}</div><div class="m-place">${MOSQUE.place}</div></div></div>
+        <div class="tv-clock"><div class="tv-dates"><span data-t="date"></span><span data-t="hijri"></span></div><div class="tv-time num"><span data-t="clock"></span><small data-t="sec"></small></div></div>
+      </header>
+      <div class="tv-grid">
+        <section class="tile t-hero">
+          <div class="arcwrap"><span class="pill phase" data-t="phase"></span>${arcSVG()}</div>
+          <div class="row"><div class="nm" data-t="name"></div><div class="cd num" data-t="cd"></div></div>
+          <div class="meta"><span>${x.adhan} <b class="num" data-t="adhan"></b></span><span>${x.iqamah} <b class="num" data-t="iqt"></b></span></div>
+        </section>
+        <section class="tile t-photo">${photosHTML()}</section>
+        <section class="tile t-verse" data-rot>${verseItems()}</section>
+        <section class="tile t-times">${P.map(p => `<div class="pt" data-p="${p.k}"><span class="n">${N[p.k]}</span><span class="t num">${p.t}</span><span class="i num">${p.iq ? `${x.iqamah} ${iqT(p)}` : '&nbsp;'}</span></div>`).join('')}</section>
+        <section class="tile t-ann">${pat(0.75, 0.22)}<span class="lbl">${x.ann}</span><div data-rot style="position:relative">${ANN.map((a, i) => `<div data-ri ${i === state.rot % ANN.length ? '' : 'hidden'}>${L(a)}</div>`).join('')}</div></section>
+        <section class="tile t-sermon"><div class="lbl">${x.friday}</div><div class="when">${x.fridayWhen}</div><div class="ttl">${L(KHUTBAH.title)}</div><div class="who">${x.khatib}: ${KHUTBAH.khatib}<br>${x.imam}: ${KHUTBAH.imam}</div></section>
+        <section class="tile t-agenda"><div class="lbl">${x.agenda}</div>${agenda.map(a => `<div class="ag"><div class="d">${a.d.replace('\n', '<br>')}</div><div class="x">${a.t}<small>${a.s}</small></div></div>`).join('')}</section>
+      </div>
+      <div class="ticker">${tickerHTML()}</div>
+      <div class="ov" hidden>${pat(1.2)}${ic('silent', 'ic')}<div class="ov-t">${x.prayerNow}</div><div class="ov-s">${x.silence}</div></div>
+    </div>`;
+  }
+
+  // ================= Phone =================
+  function phone() {
+    const x = X(), N = x.p, v = VERSES[0], pl = state.playing;
+    const home = `
+      <div class="ph-head">${LOGO}<div><div class="m-name">${MOSQUE.name}</div><div class="m-place">${MOSQUE.place}</div></div></div>
+      <section class="tile ph-hero">
+        <div class="dates"><span data-t="date"></span><span data-t="hijri"></span></div>
+        <div class="arcbox">${arcSVG()}</div>
+        <span class="pill" data-t="phase"></span>
+        <div class="row"><div class="nm" data-t="name"></div><div class="cd num" data-t="cd"></div></div>
+        <div class="meta"><span>${x.adhan} <b class="num" data-t="adhan"></b></span><span>${x.iqamah} <b class="num" data-t="iqt"></b></span></div>
+      </section>
+      <ol class="tile ph-times">${P.map(p => `<li data-p="${p.k}"><span class="n">${N[p.k]}</span><span class="t num">${p.t}</span></li>`).join('')}</ol>
+      <div class="ph-bento">
+        <button type="button" class="bt bt-quran" data-go="quran">${ic('book', 'ic')}<b>${x.quran}</b><span>${x.cont}</span></button>
+        <button type="button" class="bt bt-kajian" data-go="kajian">${ic('cal', 'ic')}<b>${x.classes}</b><span>${x.nKajian}</span></button>
+        <button type="button" class="bt bt-audio" data-go="kajian">${ic('audio', 'ic')}<b>${x.audio}</b><span>${x.latest}</span></button>
+        <div class="bt bt-photo"><span class="tag">${x.gallery}</span>${photosHTML()}</div>
+        <button type="button" class="bt bt-video"><span class="play">${ic('play')}</span><div><b>${L(VIDEO.title)}</b><span>${x.video}, ${VIDEO.d}</span></div></button>
+      </div>
+      <section class="ph-card c-verse"><h4>${x.verse}</h4><div class="ar" lang="ar">${v.ar}</div><div class="tr">${v[state.lang]}</div><div class="ref">${L(v.ref)}</div></section>
+      <section class="ph-card c-sermon"><h4>${x.friday}</h4><div><b>${L(KHUTBAH.title)}</b></div><div class="ref">${x.fridayWhen}</div><div class="ref">${x.khatib}: ${KHUTBAH.khatib}</div></section>
+      <section class="ph-card c-agenda">${pat(0.5, 0.16, 1.2)}<h4>${x.agenda}</h4>${EVENTS.map(e => `<div class="ph-row"><div>${L(e.title)}<small>${L(e.place)}</small></div><div class="when">${L(e.d).replace('\n', ' ')}${e.t ? '<br>' + e.t : ''}</div></div>`).join('')}</section>
+      <section class="ph-card tile"><h4>${x.ann}</h4><div>${L(ANN[1])}</div></section>`;
+    const quran = `<div class="ph-bar"><button type="button" data-go="home" aria-label="${x.back}">${ic('back')}</button><h3>${x.quran}</h3></div>
+      <div class="q-head"><div class="ar" lang="ar">سُورَةُ الفَاتِحَة</div><small>Al-Fatihah, ${x.ayat}, ${x.makkiyah}</small>
+        <button type="button" class="q-play" data-play="q">${ic(pl === 'q' ? 'pause' : 'play')}${pl === 'q' ? x.pause : x.play}</button></div>
+      <div class="tile q-list">${FATIHAH.map((a, i) => `<div class="q-v"><div class="ar" lang="ar">${a[0]} <i>﴿${AR_NUM(i + 1)}﴾</i></div><div class="tr"><b>${i + 1}</b>${state.lang === 'id' ? a[1] : a[2]}</div></div>`).join('')}</div>`;
+    const kaj = `<div class="ph-bar"><button type="button" data-go="home" aria-label="${x.back}">${ic('back')}</button><h3>${x.classes}</h3></div>
+      <section class="ph-card c-sermon"><h4>${x.friday}</h4><div><b>${L(KHUTBAH.title)}</b></div><div class="ref">${x.fridayWhen}</div><div class="ref">${x.khatib}: ${KHUTBAH.khatib}</div></section>
+      <section class="ph-card tile"><h4>${x.kajian}</h4>${KAJIAN.map(k => `<div class="ph-row"><div>${L(k.title)}<small>${k.who}</small></div><div class="when">${L(k.day)}<br>${L(k.when)}</div></div>`).join('')}</section>
+      <section class="ph-card tile"><h4>${x.recordings}</h4>${AUDIO.map((a, i) => `<div class="au"><button type="button" class="pb" data-play="a${i}" aria-label="${x.play}">${ic(pl === 'a' + i ? 'pause' : 'play')}</button><div>${L(a.title)}<small>${L(a.who)}</small></div><span class="d">${a.d}</span></div>`).join('')}</section>`;
+    return `<div class="ph k">
+      ${pat(0.55, null, 1.1)}
+      <div class="ph-status"><span class="num" data-t="clock"></span><span class="net">${ic('wifi')}${x.wifi}</span></div>
+      <div class="ph-scroll">
+        <div data-view="home" ${state.view === 'home' ? '' : 'hidden'}>${home}</div>
+        <div data-view="quran" ${state.view === 'quran' ? '' : 'hidden'}>${quran}</div>
+        <div data-view="kajian" ${state.view === 'kajian' ? '' : 'hidden'}>${kaj}</div>
+      </div>
+      <nav class="ph-tabs">${[['home', 'home', x.home], ['quran', 'book', x.quran], ['kajian', 'audio', x.classes]].map(([v, i, l]) => `<button type="button" data-go="${v}" aria-current="${state.view === v}">${ic(i)}${l}</button>`).join('')}</nav>
+    </div>`;
+  }
+
+  // ================= Page panels =================
+  function themeControls() {
+    $('#themeSeg').innerHTML = THEMES.map(t => `<button type="button" id="th-${t.id}" data-theme-id="${t.id}" aria-pressed="${t.id === state.theme}">${t.name}</button>`).join('');
+    $('#themeCards').innerHTML = THEMES.map(t => `<button type="button" class="tcard" data-theme-id="${t.id}" aria-pressed="${t.id === state.theme}">
+      <span class="strip">${['subuh', 'siang', 'ashar', 'maghrib', 'isya'].map(p => `<i style="background:linear-gradient(${t.sky[p].gradient.join(',')})"></i>`).join('')}${['next', 'sermon', 'verse'].map(r => `<i style="background:${t.roles[r].bg}"></i>`).join('')}</span>
+      <div class="b"><b style="font-family:${t.fonts.display}">${t.name}</b><span>${t.note}</span></div></button>`).join('');
+    const th = TH();
+    $('#jsonSummary').textContent = `Theme file: ${th.id}.json`;
+    $('#json').textContent = JSON.stringify({ id: th.id, name: th.name, fonts: th.fonts, sky: th.sky, roles: th.roles, pattern: th.pattern, shape: th.shape, sun: th.sun }, null, 2);
+  }
+  const credits = () => PHOTOS.map(p => `<li>${p.name}, ${L(p.place)}. Photo by ${p.by}, <a href="${p.licUrl}" target="_blank" rel="noopener">${p.lic}</a>, <a href="${p.page}" target="_blank" rel="noopener">source</a>.</li>`).join('');
+
+  // ================= Mount & tick =================
+  const $ = s => document.querySelector(s);
+  const tvEl = $('#tv'), phEl = $('#phone');
+  let lastDate = '';
+
+  function render() {
+    tvEl.innerHTML = tv(); phEl.innerHTML = phone();
+    themeControls();
+    $('#credits').innerHTML = credits();
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang));
+    lastDate = ''; fit(); tick(true);
+  }
+  function renderPhone() {
+    const sc = phEl.querySelector('.ph-scroll'), top = sc ? sc.scrollTop : 0;
+    phEl.innerHTML = phone(); lastDate = ''; tick(true);
+    const sc2 = phEl.querySelector('.ph-scroll'); if (sc2) sc2.scrollTop = state.view === 'home' ? top : 0;
+  }
+  const cdFmt = sec => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60, p = n => String(n).padStart(2, '0'); return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`; };
+  const setAll = (k, v) => document.querySelectorAll(`[data-t="${k}"]`).forEach(e => { if (e.textContent !== v) e.textContent = v; });
+
+  function tick(force) {
+    const d = now(), st = status(d), x = X(), loc = state.lang === 'id' ? 'id-ID' : 'en-GB';
+    setAll('clock', String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'));
+    setAll('sec', String(d.getSeconds()).padStart(2, '0'));
+    setAll('phase', st.mode === 'iqamah' ? x.untilIq : x.next);
+    setAll('name', x.p[st.p.k]);
+    setAll('cd', cdFmt((st.target - st.m) * 60));
+    setAll('adhan', st.p.t); setAll('iqt', iqT(st.p));
+    const dk = state.lang + d.toDateString();
+    if (dk !== lastDate) {
+      lastDate = dk; let g = d.toDateString(), h = '';
+      try { g = new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) {}
+      try { h = new Intl.DateTimeFormat(loc + '-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(d); } catch (e) {}
+      setAll('date', g); setAll('hijri', h);
+    }
+    document.querySelectorAll('[data-p]').forEach(el => {
+      const p = P.find(q => q.k === el.dataset.p), isNext = p === st.p;
+      el.classList.toggle('is-next', isNext);
+      el.classList.toggle('is-past', !isNext && toMin(p.t) <= st.m && st.target < 1440);
+    });
+    const per = period(st.m);
+    document.querySelectorAll('.k').forEach(el => { if (force || el.dataset.per !== per) applyTheme(el, per); });
+    const f = arcF(st.m), night = f < 0 || f > 1, [ax, ay] = night ? [500, 60] : arcPt(f);
+    document.querySelectorAll('.arc .sun').forEach(g => { g.setAttribute('transform', `translate(${ax.toFixed(1)} ${ay.toFixed(1)})`); g.classList.toggle('moon', night); });
+    const ov = tvEl.querySelector('.ov'); if (ov) ov.hidden = !st.praying;
+    $('#scrubOut').value = fmt(st.m); $('#scrub').value = Math.floor(st.m) % 1440;
+  }
+  function rotate() {
+    state.rot++;
+    document.querySelectorAll('[data-rot]').forEach(c => { const it = c.querySelectorAll(':scope > [data-ri]'); it.forEach((e, i) => { e.hidden = i !== state.rot % it.length; }); });
+  }
+  function nextPhoto() {
+    state.photo = (state.photo + 1) % PHOTOS.length;
+    document.querySelectorAll('[data-photos]').forEach(c => c.querySelectorAll('.photo').forEach((e, i) => e.classList.toggle('on', i === state.photo)));
+  }
+  function fit() {
+    tvEl.style.transform = `scale(${$('#tvScreen').clientWidth / 1920})`;
+    phEl.style.transform = `scale(${$('#phScreen').clientWidth / 390})`;
+  }
+  new ResizeObserver(fit).observe(document.querySelector('.stage'));
+
+  // ================= Events =================
+  document.addEventListener('click', e => {
+    const tb = e.target.closest('[data-theme-id]');
+    if (tb) { state.theme = tb.dataset.themeId; save(); render(); return; }
+    const lb = e.target.closest('[data-lang]');
+    if (lb) { state.lang = lb.dataset.lang; save(); render(); return; }
+  });
+  $('#scrub').addEventListener('input', e => { state.scrub = Number(e.target.value); state.scrubAt = Date.now(); tick(); });
+  $('#live').addEventListener('click', () => { state.scrub = null; tick(); });
+  phEl.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    if (go) { state.view = go.dataset.go; renderPhone(); return; }
+    const pl = e.target.closest('[data-play]');
+    if (pl) { state.playing = state.playing === pl.dataset.play ? null : pl.dataset.play; renderPhone(); }
+  });
+  $('#copyJson').addEventListener('click', async () => {
+    const b = $('#copyJson');
+    try { await navigator.clipboard.writeText($('#json').textContent); b.textContent = 'Copied'; }
+    catch (err) { const r = document.createRange(); r.selectNodeContents($('#json')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, press Ctrl+C'; }
+    setTimeout(() => { b.textContent = 'Copy'; }, 2000);
+  });
+
+  render();
+  setInterval(tick, 1000);
+  setInterval(rotate, 9000);
+  setInterval(nextPhoto, 7000);
+})();
+</script>

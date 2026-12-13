@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<quran type="metadata" version="1.0">
+	<suras alias="chapters">
+		<sura index="1" ayas="3" start="0" name="سورة أولى" tname="Fixture-One" ename="The First" type="Meccan" order="1" rukus="1" />
+		<sura index="2" ayas="2" start="3" name="سورة ثانية" tname="Fixture-Two" ename="The Second" type="Medinan" order="2" rukus="1" />
+	</suras>
+</quran>

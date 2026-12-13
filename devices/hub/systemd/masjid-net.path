@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch the hotspot settings the hub agent writes
+
+[Path]
+PathChanged=/var/lib/masjid/network.json
+Unit=masjid-net.service
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+[Unit]
+Description=Apply the hotspot settings (SSID, password) from the dashboard
+After=local-fs.target
+
+[Service]
+# Runs as root: it re-renders the hostapd config from a file a less-privileged user wrote, and
+# validates that file itself before using it. A bad file leaves the last good config in place.
+Type=oneshot
+Environment=LC_ALL=C
+TimeoutStartSec=30
+ExecStart=/usr/local/bin/masjid-net apply
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=-/etc/hostapd

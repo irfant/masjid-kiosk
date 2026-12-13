@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart the TV renderer unless a prayer is in progress
+After=masjid-agent.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/masjid/bin/masjid-renderer-restart

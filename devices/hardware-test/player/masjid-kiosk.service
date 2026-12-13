@@ -1,0 +1,31 @@
+[Unit]
+Description=Masjid screen player (cage + cog) showing @HUB@
+Wants=network-online.target
+After=network-online.target systemd-user-sessions.service systemd-logind.service
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+
+[Service]
+Type=simple
+User=kiosk
+Group=kiosk
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+# Show nothing rather than a browser error page until the hub answers.
+TimeoutStartSec=infinity
+ExecStartPre=/bin/sh -c 'until curl -fsS -o /dev/null http://@HUB@/api/version; do sleep 2; done'
+ExecStart=/usr/bin/cage -- /usr/bin/cog http://@HUB@/tv?screen=women
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical.target

@@ -1,0 +1,7 @@
+[Unit]
+Description=Nightly restart of the player renderer
+
+[Service]
+Type=oneshot
+# The player has no agent and no quiet-period API, so it restarts unconditionally at 01:00.
+ExecStart=/bin/systemctl restart masjid-kiosk.service

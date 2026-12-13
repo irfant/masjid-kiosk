@@ -1,0 +1,38 @@
+name: Hardware / field report / Laporan uji lapangan
+description: Results from testing on a real hub, TV or phones in a mosque. / Hasil uji di hub, TV, atau ponsel sungguhan di masjid.
+labels: [field-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing! The checklists are in [docs/hardware-test](https://github.com/irfant/masjid-kiosk/tree/main/docs/hardware-test).
+        Terima kasih sudah menguji! Daftar uji ada di folder docs/hardware-test.
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware / Perangkat
+      placeholder: e.g. Raspberry Pi 4 1 GB, 32 GB SanDisk card, 43" TV, Pi Zero 2 W
+    validations:
+      required: true
+  - type: dropdown
+    id: checklist
+    attributes:
+      label: Which test? / Uji yang mana?
+      options:
+        - 7-day soak (results.md) / Uji 7 hari
+        - Phones and hotspot (phones.md) / Ponsel dan hotspot
+        - Load test (loadtest.mjs) / Uji beban
+        - Other / Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Results / Hasil
+      description: Paste the filled-in checklist or table, with phone models and OS versions. / Tempel daftar uji yang sudah diisi, termasuk merek dan versi ponsel.
+    validations:
+      required: true
+  - type: textarea
+    id: problems
+    attributes:
+      label: Problems seen / Masalah yang ditemukan

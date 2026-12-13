@@ -1,0 +1,7 @@
+[Unit]
+Description=Save NTP time to the DS3231 RTC (or reload from it while offline)
+After=masjid-rtc-load.service time-sync.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/masjid/bin/masjid-rtc-save

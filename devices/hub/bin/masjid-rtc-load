@@ -1,0 +1,19 @@
+#!/bin/sh
+# Boot: set the system clock from the DS3231 RTC (ruling R23). Nothing else does this: the DS3231
+# driver is a module, so the kernel's own hctosys runs before rtc0 exists, and Debian's udev
+# hwclock-set hook exits when systemd is running.
+# A missing RTC is not an error here: the agent then reports "rtc-missing" and the TV shows
+# "Jam belum disetel". A failed read (dead battery) fails this unit, visibly, and the agent reports
+# "rtc-invalid".
+RTC="${MASJID_RTC_DEV:-/dev/rtc0}"
+WAIT="${MASJID_RTC_WAIT:-30}"
+i=0
+while [ ! -e "$RTC" ]; do
+  if [ "$i" -ge "$WAIT" ]; then
+    echo "no RTC at $RTC after ${WAIT}s; system clock not loaded from it"
+    exit 0
+  fi
+  sleep 1
+  i=$((i + 1))
+done
+exec hwclock --hctosys --rtc="$RTC" --utc

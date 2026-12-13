@@ -1,0 +1,26 @@
+name: Feature request / Usulan fitur
+description: Suggest an idea for mosques, committees or worshippers. / Usulkan ide untuk masjid, pengurus, atau jamaah.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please read the [Roadmap](https://github.com/irfant/masjid-kiosk/blob/main/ROADMAP.md) first. Remember the ground rules: offline first, no ads in the prayer hall, small hardware.
+        Mohon baca Roadmap terlebih dulu. Prinsip dasar: tetap jalan tanpa internet, tanpa iklan di ruang sholat, perangkat kecil.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve? / Masalah apa yang diselesaikan?
+      description: Who needs it (committee, editor, worshipper, technician) and when? / Siapa yang butuh dan kapan?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea / Ide Anda
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: How do mosques handle this today? / Bagaimana masjid menanganinya sekarang?

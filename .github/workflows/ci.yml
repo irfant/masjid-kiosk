@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Typecheck, unit and shell tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: corepack pnpm@9.15.0 install --frozen-lockfile
+      - name: Typecheck
+        run: corepack pnpm@9.15.0 typecheck
+      - name: Unit and route tests
+        run: corepack pnpm@9.15.0 test
+      - name: Shell tests (hub install, hotspot, hardware test)
+        run: npx --yes bats@1.11.0 devices/hub/test devices/hardware-test/test
+
+  database:
+    name: Database tests (pgTAP)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Enable Corepack
+        run: corepack enable
+      - name: Install dependencies
+        run: corepack pnpm@9.15.0 install --frozen-lockfile
+      - name: Start the local Supabase stack
+        run: corepack pnpm@9.15.0 exec supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,realtime
+      - name: pgTAP tests
+        run: corepack pnpm@9.15.0 db:test
+      - name: Stop the stack
+        if: always()
+        run: corepack pnpm@9.15.0 exec supabase stop --no-backup

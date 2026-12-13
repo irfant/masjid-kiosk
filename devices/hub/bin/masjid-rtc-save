@@ -1,0 +1,20 @@
+#!/bin/sh
+# Hourly (ruling R23): when NTP is synchronised, write the system time to the DS3231 RTC so the
+# next offline boot starts from a good time. The RTC is never written from an unsynchronised clock.
+#
+# Offline, the system clock free-runs on the Pi's crystal (tens of ppm, seconds per day) while the
+# DS3231 holds about 2 ppm. The agent treats system and RTC more than 5 s apart as "rtc-mismatch"
+# (not trusted, sticky), so offline the system clock is re-loaded from the RTC instead; otherwise
+# an offline hub would turn "Jam belum disetel" within a day or two of normal drift.
+RTC="${MASJID_RTC_DEV:-/dev/rtc0}"
+# No RTC fitted (or not detected): nothing to save or load. The agent already reports
+# "rtc-missing"; failing this unit every hour would only add noise.
+if [ ! -e "$RTC" ]; then
+  echo "no RTC at $RTC; nothing to do"
+  exit 0
+fi
+synced=$(timedatectl show -p NTPSynchronized --value 2>/dev/null) || synced=""
+if [ "$synced" = yes ]; then
+  exec hwclock --systohc --rtc="$RTC" --utc
+fi
+exec hwclock --hctosys --rtc="$RTC" --utc

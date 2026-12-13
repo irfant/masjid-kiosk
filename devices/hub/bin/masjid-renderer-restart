@@ -1,0 +1,11 @@
+#!/bin/sh
+# Nightly renderer restart (cog/WPE leaks slowly on a 1 GB Pi). Skips while a congregational
+# prayer is in progress so the TV never blanks mid-prayer. If the agent does not answer at all,
+# the TV is probably already broken, so restarting anyway is the safer choice.
+answer=$(curl -fsS --max-time 5 http://localhost/api/quiet 2>/dev/null) || answer=""
+compact=$(printf '%s' "$answer" | tr -d ' \t\r\n')
+if [ "$compact" = '{"quiet":true}' ]; then
+  echo "quiet period in progress; not restarting the renderer"
+  exit 0
+fi
+exec systemctl restart masjid-kiosk.service

@@ -1,0 +1,117 @@
+{
+  "id": "langit-nusantara",
+  "name": "Langit Nusantara",
+  "fonts": {
+    "display": "Bricolage Grotesque",
+    "body": "Plus Jakarta Sans",
+    "arabic": "Noto Naskh Arabic"
+  },
+  "sky": {
+    "subuh": {
+      "gradient": [
+        "#1A2152",
+        "#4B4A8A",
+        "#C98C93"
+      ],
+      "text": "#FFFFFF",
+      "muted": "rgba(255,255,255,.74)",
+      "tile": "rgba(8,12,44,.30)",
+      "tileBorder": "rgba(255,255,255,.14)"
+    },
+    "pagi": {
+      "gradient": [
+        "#2B5FA8",
+        "#5E99D1",
+        "#A9D2EC"
+      ],
+      "text": "#FFFFFF",
+      "muted": "rgba(255,255,255,.80)",
+      "tile": "rgba(8,30,72,.34)",
+      "tileBorder": "rgba(255,255,255,.16)"
+    },
+    "siang": {
+      "gradient": [
+        "#1C5AA2",
+        "#3A86CB",
+        "#8FC2E6"
+      ],
+      "text": "#FFFFFF",
+      "muted": "rgba(255,255,255,.80)",
+      "tile": "rgba(8,30,72,.34)",
+      "tileBorder": "rgba(255,255,255,.16)"
+    },
+    "ashar": {
+      "gradient": [
+        "#2C5785",
+        "#75899B",
+        "#D9A660"
+      ],
+      "text": "#FFFFFF",
+      "muted": "rgba(255,255,255,.80)",
+      "tile": "rgba(24,22,40,.34)",
+      "tileBorder": "rgba(255,255,255,.16)"
+    },
+    "maghrib": {
+      "gradient": [
+        "#281A47",
+        "#833A64",
+        "#E08C52"
+      ],
+      "text": "#FFFFFF",
+      "muted": "rgba(255,255,255,.78)",
+      "tile": "rgba(30,10,36,.32)",
+      "tileBorder": "rgba(255,255,255,.15)"
+    },
+    "isya": {
+      "gradient": [
+        "#0A1128",
+        "#15204A",
+        "#25366A"
+      ],
+      "text": "#FFFFFF",
+      "muted": "rgba(255,255,255,.72)",
+      "tile": "rgba(255,255,255,.06)",
+      "tileBorder": "rgba(255,255,255,.12)"
+    }
+  },
+  "roles": {
+    "next": {
+      "bg": "#E8A93A",
+      "fg": "#0F1838"
+    },
+    "verse": {
+      "bg": "#F4F3EF",
+      "fg": "#0F1838",
+      "accent": "#7E4520"
+    },
+    "sermon": {
+      "bg": "#7E4520",
+      "fg": "#F4F3EF",
+      "accent": "#F6CF86"
+    },
+    "agenda": {
+      "bg": "rgba(15,24,56,.62)",
+      "fg": "#F4F3EF",
+      "accent": "#E8A93A"
+    },
+    "ticker": {
+      "bg": "rgba(8,14,40,.62)",
+      "fg": "#F4F3EF",
+      "chipBg": "#E8A93A",
+      "chipFg": "#0F1838"
+    }
+  },
+  "pattern": {
+    "kind": "star8",
+    "size": 132,
+    "opacity": 0.1
+  },
+  "shape": {
+    "radius": 24,
+    "heroRadius": 36
+  },
+  "sun": {
+    "day": "#FFE7A3",
+    "night": "#E6EBF7"
+  }
+}

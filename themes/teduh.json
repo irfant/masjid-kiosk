@@ -1,0 +1,117 @@
+{
+  "id": "teduh",
+  "name": "Teduh",
+  "fonts": {
+    "display": "Marcellus",
+    "body": "Figtree",
+    "arabic": "Amiri"
+  },
+  "sky": {
+    "subuh": {
+      "gradient": [
+        "#C9CFDA",
+        "#DCDDE3",
+        "#EADBD3"
+      ],
+      "text": "#1D2A36",
+      "muted": "rgba(29,42,54,.70)",
+      "tile": "rgba(255,255,255,.55)",
+      "tileBorder": "rgba(29,42,54,.10)"
+    },
+    "pagi": {
+      "gradient": [
+        "#DCE5EB",
+        "#E8ECEA",
+        "#F1F1EA"
+      ],
+      "text": "#1D2A36",
+      "muted": "rgba(29,42,54,.70)",
+      "tile": "rgba(255,255,255,.60)",
+      "tileBorder": "rgba(29,42,54,.10)"
+    },
+    "siang": {
+      "gradient": [
+        "#E1E8EA",
+        "#ECEEE8",
+        "#F3F2EC"
+      ],
+      "text": "#1D2A36",
+      "muted": "rgba(29,42,54,.70)",
+      "tile": "rgba(255,255,255,.62)",
+      "tileBorder": "rgba(29,42,54,.10)"
+    },
+    "ashar": {
+      "gradient": [
+        "#E4E2DA",
+        "#ECE5D7",
+        "#EFDFC6"
+      ],
+      "text": "#1D2A36",
+      "muted": "rgba(29,42,54,.70)",
+      "tile": "rgba(255,255,255,.55)",
+      "tileBorder": "rgba(29,42,54,.12)"
+    },
+    "maghrib": {
+      "gradient": [
+        "#272836",
+        "#3D3340",
+        "#5E4A44"
+      ],
+      "text": "#F1F0EA",
+      "muted": "rgba(241,240,234,.72)",
+      "tile": "rgba(255,255,255,.07)",
+      "tileBorder": "rgba(241,240,234,.14)"
+    },
+    "isya": {
+      "gradient": [
+        "#121922",
+        "#1A2530",
+        "#22313F"
+      ],
+      "text": "#F1F0EA",
+      "muted": "rgba(241,240,234,.70)",
+      "tile": "rgba(255,255,255,.06)",
+      "tileBorder": "rgba(241,240,234,.12)"
+    }
+  },
+  "roles": {
+    "next": {
+      "bg": "#A77B2F",
+      "fg": "#FFFFFF"
+    },
+    "verse": {
+      "bg": "#F7F8F4",
+      "fg": "#1D2A36",
+      "accent": "#5B3A23"
+    },
+    "sermon": {
+      "bg": "#5B3A23",
+      "fg": "#F4EEE6",
+      "accent": "#D7AE62"
+    },
+    "agenda": {
+      "bg": "#1D2A36",
+      "fg": "#F1F0EA",
+      "accent": "#D7AE62"
+    },
+    "ticker": {
+      "bg": "#1D2A36",
+      "fg": "#F1F0EA",
+      "chipBg": "#D7AE62",
+      "chipFg": "#1D2A36"
+    }
+  },
+  "pattern": {
+    "kind": "hex6",
+    "size": 96,
+    "opacity": 0.06
+  },
+  "shape": {
+    "radius": 8,
+    "heroRadius": 8
+  },
+  "sun": {
+    "day": "#C9954A",
+    "night": "#E6E4DA"
+  }
+}

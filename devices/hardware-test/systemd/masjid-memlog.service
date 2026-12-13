@@ -1,0 +1,7 @@
+[Unit]
+Description=Append one memory sample to /var/log/masjid/mem.csv (hardware soak test)
+
+[Service]
+Type=oneshot
+# Root: reading the kernel log needs it. State for the OOM counter lives in /var/lib/masjid-memlog.
+ExecStart=/opt/masjid/bin/masjid-memlog

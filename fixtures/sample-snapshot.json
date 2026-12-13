@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "mosque": {
+    "id": "al-ikhlas-kebayoran",
+    "name": "Masjid Al-Ikhlas",
+    "place": "Kebayoran Baru, Jakarta Selatan",
+    "lat": -6.2441,
+    "lng": 106.7991,
+    "timezone": "Asia/Jakarta"
+  },
+  "languages": {
+    "primary": "id",
+    "secondary": "en"
+  },
+  "prayer": {
+    "method": "kemenag",
+    "adjustments": {},
+    "overrides": [],
+    "hijriOffset": 0
+  },
+  "iqamah": {
+    "subuh": {
+      "mode": "after",
+      "minutes": 10
+    },
+    "dzuhur": {
+      "mode": "after",
+      "minutes": 10
+    },
+    "ashar": {
+      "mode": "after",
+      "minutes": 10
+    },
+    "maghrib": {
+      "mode": "after",
+      "minutes": 5
+    },
+    "isya": {
+      "mode": "after",
+      "minutes": 10
+    }
+  },
+  "jumuah": {
+    "time": "12:00"
+  },
+  "quiet": {
+    "dailyMinutes": 8,
+    "jumuahMinutes": 40,
+    "tarawihMinutes": 75,
+    "special": []
+  },
+  "screens": [
+    {
+      "id": "main",
+      "name": {
+        "id": "Aula utama",
+        "en": "Main hall"
+      }
+    },
+    {
+      "id": "women",
+      "name": {
+        "id": "Ruang muslimah",
+        "en": "Women's hall"
+      }
+    }
+  ],
+  "content": {
+    "sermon": {
+      "date": "2026-11-27",
+      "title": {
+        "id": "Menjaga lisan di era media sosial",
+        "en": "Guarding the tongue in the age of social media"
+      },
+      "khatib": "Ust. Ahmad Fauzi, Lc.",
+      "imam": "Ust. Rizky Hidayat"
+    },
+    "classes": [
+      {
+        "day": 1,
+        "slot": {
+          "id": "Ba'da Maghrib",
+          "en": "After Maghrib"
+        },
+        "title": {
+          "id": "Tafsir Juz 'Amma",
+          "en": "Tafsir of Juz 'Amma"
+        },
+        "teacher": "Ust. Hanif Mubarok"
+      },
+      {
+        "day": 3,
+        "slot": {
+          "id": "Ba'da Isya",
+          "en": "After Isha"
+        },
+        "title": {
+          "id": "Fiqih jual beli online",
+          "en": "Fiqh of buying and selling online"
+        },
+        "teacher": "Ust. Ahmad Fauzi, Lc."
+      },
+      {
+        "day": 6,
+        "slot": {
+          "id": "Ba'da Subuh",
+          "en": "After Fajr"
+        },
+        "title": {
+          "id": "Membangun keluarga sakinah",
+          "en": "Building a peaceful family"
+        },
+        "teacher": "Ustadzah Nurul Aini"
+      }
+    ],
+    "events": [
+      {
+        "start": "2026-12-06T08:00:00+07:00",
+        "title": {
+          "id": "Santunan anak yatim",
+          "en": "Gathering for orphans"
+        },
+        "place": {
+          "id": "Aula lantai 2",
+          "en": "2nd floor hall"
+        }
+      },
+      {
+        "start": "2026-12-12T07:00:00+07:00",
+        "title": {
+          "id": "Bazar UMKM jamaah",
+          "en": "Community market"
+        },
+        "place": {
+          "id": "Halaman masjid",
+          "en": "Mosque courtyard"
+        }
+      },
+      {
+        "start": "2026-12-21T08:00:00+07:00",
+        "title": {
+          "id": "Pesantren kilat remaja",
+          "en": "Youth Islamic camp"
+        },
+        "place": {
+          "id": "Daftar di sekretariat",
+          "en": "Register at the office"
+        }
+      }
+    ],
+    "announcements": [
+      {
+        "text": {
+          "id": "Mohon nonaktifkan nada dering ponsel selama berada di ruang sholat.",
+          "en": "Please switch your phone to silent inside the prayer hall."
+        },
+        "screens": "all"
+      },
+      {
+        "text": {
+          "id": "Tempat wudhu wanita direnovasi hingga 5 Desember. Silakan gunakan area lantai 2.",
+          "en": "The women's ablution area is under renovation until 5 December. Please use the 2nd floor."
+        },
+        "screens": "all"
+      }
+    ],
+    "quotes": [
+      {
+        "kind": "verse",
+        "ar": "أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ",
+        "text": {
+          "id": "Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.",
+          "en": "Truly, it is in the remembrance of Allah that hearts find rest."
+        },
+        "ref": {
+          "id": "QS. Ar-Ra'd 13:28",
+          "en": "Ar-Ra'd 13:28"
+        }
+      },
+      {
+        "kind": "hadith",
+        "ar": "خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ",
+        "text": {
+          "id": "Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lain.",
+          "en": "The best of people are those who bring the most benefit to others."
+        },
+        "ref": {
+          "id": "HR. Ahmad dan Ath-Thabarani",
+          "en": "Ahmad and at-Tabarani"
+        }
+      }
+    ],
+    "news": [
+      {
+        "text": {
+          "id": "Contoh berita: Masjid-masjid di Jakarta memperluas program kajian untuk remaja",
+          "en": "Sample news: Jakarta mosques expand study programmes for teenagers"
+        }
+      },
+      {
+        "text": {
+          "id": "Pendaftaran kelas tahsin dewasa dibuka hingga 30 November",
+          "en": "Registration for adult Quran recitation classes is open until 30 November"
+        },
+        "until": "2026-11-30T23:59:59+07:00"
+      },
+      {
+        "text": {
+          "id": "Perpustakaan anak masjid kini buka setiap Sabtu dan Ahad",
+          "en": "The mosque's children's library now opens every Saturday and Sunday"
+        }
+      }
+    ],
+    "photos": [
+      {
+        "file": "baiturrahman.jpg",
+        "name": "Masjid Raya Baiturrahman",
+        "place": {
+          "id": "Banda Aceh",
+          "en": "Banda Aceh"
+        },
+        "credit": "ROFIQOHHASAN",
+        "licence": "CC BY-SA 4.0"
+      },
+      {
+        "file": "istiqlal.jpg",
+        "name": "Masjid Istiqlal",
+        "place": {
+          "id": "Jakarta",
+          "en": "Jakarta"
+        },
+        "credit": "P. Hughes",
+        "licence": "CC BY 4.0"
+      },
+      {
+        "file": "raya-sumbar.jpg",
+        "name": "Masjid Raya Sumatera Barat",
+        "place": {
+          "id": "Padang",
+          "en": "Padang"
+        },
+        "credit": "Undeka 11",
+        "licence": "CC BY-SA 4.0"
+      },
+      {
+        "file": "demak.jpg",
+        "name": "Masjid Agung Demak",
+        "place": {
+          "id": "Demak, Jawa Tengah",
+          "en": "Demak, Central Java"
+        },
+        "credit": "Hastosuprayogo",
+        "licence": "CC BY-SA 4.0"
+      },
+      {
+        "file": "sultan-ahmed.jpg",
+        "name": "Masjid Sultan Ahmed",
+        "place": {
+          "id": "Istanbul, Turki",
+          "en": "Istanbul, Türkiye"
+        },
+        "credit": "kallerna",
+        "licence": "CC BY-SA 4.0"
+      },
+      {
+        "kind": "video",
+        "file": "sample.mp4",
+        "phone": "sample-phone.mp4",
+        "name": "Video uji / Test video",
+        "place": {
+          "id": "Pola uji",
+          "en": "Test pattern"
+        },
+        "credit": "masjid-kiosk",
+        "licence": "CC0-1.0"
+      }
+    ],
+    "audio": [
+      {
+        "file": "kajian-subuh.mp3",
+        "title": {
+          "id": "Kajian Subuh: Adab kepada Orang Tua",
+          "en": "Dawn talk: Kindness to parents"
+        },
+        "speaker": "Ustadz Ahmad",
+        "date": "2026-11-20",
+        "kind": "sermon",
+        "durationS": 1800,
+        "bytes": 6339
+      },
+      {
+        "file": "tahsin-pekan-3.m4a",
+        "title": {
+          "id": "Tahsin pekan ketiga",
+          "en": "Tahsin, week three"
+        },
+        "speaker": "Ustadzah Siti",
+        "kind": "class",
+        "bytes": 1351
+      }
+    ]
+  },
+  "theme": {
+    "id": "langit-nusantara",
+    "name": "Langit Nusantara",
+    "fonts": {
+      "display": "Bricolage Grotesque",
+      "body": "Plus Jakarta Sans",
+      "arabic": "Noto Naskh Arabic"
+    },
+    "sky": {
+      "subuh": {
+        "gradient": [
+          "#1A2152",
+          "#4B4A8A",
+          "#C98C93"
+        ],
+        "text": "#FFFFFF",
+        "muted": "rgba(255,255,255,.74)",
+        "tile": "rgba(8,12,44,.30)",
+        "tileBorder": "rgba(255,255,255,.14)"
+      },
+      "pagi": {
+        "gradient": [
+          "#2B5FA8",
+          "#5E99D1",
+          "#A9D2EC"
+        ],
+        "text": "#FFFFFF",
+        "muted": "rgba(255,255,255,.80)",
+        "tile": "rgba(8,30,72,.34)",
+        "tileBorder": "rgba(255,255,255,.16)"
+      },
+      "siang": {
+        "gradient": [
+          "#1C5AA2",
+          "#3A86CB",
+          "#8FC2E6"
+        ],
+        "text": "#FFFFFF",
+        "muted": "rgba(255,255,255,.80)",
+        "tile": "rgba(8,30,72,.34)",
+        "tileBorder": "rgba(255,255,255,.16)"
+      },
+      "ashar": {
+        "gradient": [
+          "#2C5785",
+          "#75899B",
+          "#D9A660"
+        ],
+        "text": "#FFFFFF",
+        "muted": "rgba(255,255,255,.80)",
+        "tile": "rgba(24,22,40,.34)",
+        "tileBorder": "rgba(255,255,255,.16)"
+      },
+      "maghrib": {
+        "gradient": [
+          "#281A47",
+          "#833A64",
+          "#E08C52"
+        ],
+        "text": "#FFFFFF",
+        "muted": "rgba(255,255,255,.78)",
+        "tile": "rgba(30,10,36,.32)",
+        "tileBorder": "rgba(255,255,255,.15)"
+      },
+      "isya": {
+        "gradient": [
+          "#0A1128",
+          "#15204A",
+          "#25366A"
+        ],
+        "text": "#FFFFFF",
+        "muted": "rgba(255,255,255,.72)",
+        "tile": "rgba(255,255,255,.06)",
+        "tileBorder": "rgba(255,255,255,.12)"
+      }
+    },
+    "roles": {
+      "next": {
+        "bg": "#E8A93A",
+        "fg": "#0F1838"
+      },
+      "verse": {
+        "bg": "#F4F3EF",
+        "fg": "#0F1838",
+        "accent": "#7E4520"
+      },
+      "sermon": {
+        "bg": "#7E4520",
+        "fg": "#F4F3EF",
+        "accent": "#F6CF86"
+      },
+      "agenda": {
+        "bg": "rgba(15,24,56,.62)",
+        "fg": "#F4F3EF",
+        "accent": "#E8A93A"
+      },
+      "ticker": {
+        "bg": "rgba(8,14,40,.62)",
+        "fg": "#F4F3EF",
+        "chipBg": "#E8A93A",
+        "chipFg": "#0F1838"
+      }
+    },
+    "pattern": {
+      "kind": "star8",
+      "size": 132,
+      "opacity": 0.1
+    },
+    "shape": {
+      "radius": 24,
+      "heroRadius": 36
+    },
+    "sun": {
+      "day": "#FFE7A3",
+      "night": "#E6EBF7"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+[Unit]
+Description=Masjid hotspot address (@AP_IF@ at 10.80.0.1/22)
+After=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=-/usr/sbin/rfkill unblock wlan
+ExecStart=/bin/sh -c 'sysctl -q -w net.ipv6.conf.@AP_IF@.disable_ipv6=1; ip link set @AP_IF@ up && ip addr replace 10.80.0.1/22 dev @AP_IF@'
+ExecStop=/bin/sh -c 'ip addr flush dev @AP_IF@'
+
+[Install]
+WantedBy=multi-user.target

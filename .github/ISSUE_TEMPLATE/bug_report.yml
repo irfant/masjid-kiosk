@@ -1,0 +1,57 @@
+name: Bug report / Laporan bug
+description: Something doesn't work as it should. / Ada yang tidak berjalan semestinya.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. You may write in English or Bahasa Indonesia.
+        Terima kasih sudah melapor. Boleh ditulis dalam bahasa Indonesia atau Inggris.
+        **Prayer times wrong? / Jadwal sholat salah?** Please give the city, date and the time you expected.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part? / Bagian mana?
+      options:
+        - TV screen / Layar TV
+        - Phone page / Halaman ponsel
+        - Quran reader / Al-Qur'an
+        - Dashboard / Dasbor
+        - Mosque Wi-Fi hotspot / Wi-Fi masjid
+        - Hub install or update / Pemasangan hub
+        - Prayer times / Jadwal sholat
+        - Other / Lainnya
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Apa yang terjadi?
+      description: Include screenshots or photos of the screen if you can. / Sertakan tangkapan layar atau foto layar jika bisa.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / Seharusnya bagaimana?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Langkah untuk mengulang
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: input
+    id: env
+    attributes:
+      label: Device, browser or version / Perangkat, peramban, atau versi
+      placeholder: e.g. Raspberry Pi 4 1 GB, Android 14 Chrome, hub version 0.3.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Log
+      description: For the hub, `journalctl -u masjid-agent -n 100`. Remove passwords and personal data first. / Hapus kata sandi dan data pribadi terlebih dulu.
+      render: shell
